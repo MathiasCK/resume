@@ -1,16 +1,16 @@
 "use client";
 
+import type {
+	CoverLetterContent,
+	DocumentContent,
+	ResumeContent,
+} from "@resume/schemas";
+import { move } from "@resume/utils";
 import { useMutation } from "@tanstack/react-query";
 import { atom, useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef } from "react";
 import { rpc } from "#rpc";
 import { AUTOSAVE_DELAY } from "~/lib/constants";
-import type {
-	CoverLetterContent,
-	DocumentContent,
-	ResumeContent,
-} from "~/lib/schemas";
-import { move } from "~/lib/utils";
 
 export type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 

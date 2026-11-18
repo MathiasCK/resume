@@ -16,9 +16,9 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { cn } from "@resume/utils";
 import { GripVertical } from "lucide-react";
 import type { ReactNode } from "react";
-import { cn } from "~/lib/utils";
 
 type Identifiable = { id: string };
 

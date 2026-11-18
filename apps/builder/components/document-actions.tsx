@@ -1,13 +1,13 @@
 "use client";
 
-import { Copy, MoreHorizontal, Trash2 } from "lucide-react";
-import { Button } from "~/components/ui/button";
+import { Button } from "@resume/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+} from "@resume/ui/dropdown-menu";
+import { Copy, MoreHorizontal, Trash2 } from "lucide-react";
 import { useDeleteDocument, useDuplicateDocument } from "~/hooks/useDocuments";
 
 export const DocumentActions = ({ id }: { id: string }) => {

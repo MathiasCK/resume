@@ -26,12 +26,11 @@ apps/builder/
 │   ├── sign-in/
 │   ├── layout.tsx            # fonts, providers, toaster
 │   ├── providers.tsx         # QueryClient → next-themes → Jotai
-│   └── globals.css           # 🎨 Tailwind v4 + shadcn tokens
+│   └── globals.css           # 🎨 imports @resume/ui/theme.css, adds @source
 ├── components/
 │   ├── editor/               # the form side: sections, fields, AI buttons, dnd
-│   ├── pdf/                  # 📄 the two templates + the preview panel
-│   ├── pages/                # one component per route (page.tsx is a re-export)
-│   └── ui/                   # shadcn/ui
+│   ├── pdf/                  # 📄 the preview panel (templates → @resume/pdf)
+│   └── pages/                # one component per route (page.tsx is a re-export)
 ├── data/
 │   ├── routes/               # srpc routers
 │   ├── rpc.client.ts         # HTTP caller (client components)
@@ -57,7 +56,7 @@ Shared helpers live outside the app in [`packages/utils`](../../packages/utils) 
 
 - **Runtime / package manager**: [Bun](https://bun.sh) ⚡
 - **Framework**: Next.js 16 (App Router, Cache Components) · React 19 · TypeScript
-- **UI**: [Tailwind CSS v4](https://tailwindcss.com) (CSS-first config) + [shadcn/ui](https://ui.shadcn.com) · [dnd-kit](https://dndkit.com) · [sonner](https://sonner.emilkowal.ski)
+- **UI**: [`@resume/ui`](../../packages/ui) — [Tailwind CSS v4](https://tailwindcss.com) (CSS-first config) + [shadcn/ui](https://ui.shadcn.com), shared with the portfolio · [dnd-kit](https://dndkit.com) · [sonner](https://sonner.emilkowal.ski)
 - **State / data**: [TanStack Query](https://tanstack.com/query) (mutations) · [Jotai](https://jotai.org) (the live document) · [srpc](https://jsr.io/@srpc/core) type-safe RPC
 - **Storage / auth**: [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
 - **PDF**: [@react-pdf/renderer](https://react-pdf.org)
@@ -152,7 +151,7 @@ openssl rand -base64 32 | vercel env add BETTER_AUTH_SECRET preview
 
 ### The document model is one zod schema
 
-[`lib/schemas.ts`](lib/schemas.ts) defines the CV and cover letter shapes, their defaults and their factories. The database stores a document as `kind` + a single `jsonb` body ([`lib/db/schema.ts`](lib/db/schema.ts)), re-parsed against that schema on every read *and* every write — so a stale client can't persist a shape the templates don't understand, and adding a field to a template never needs a migration.
+[`@resume/schemas`](../../packages/schemas) defines the CV and cover letter shapes, their defaults and their factories — a package rather than a file in this app, because the portfolio renders the same documents. The database stores a document as `kind` + a single `jsonb` body ([`lib/db/schema.ts`](lib/db/schema.ts)), re-parsed against that schema on every read *and* every write — so a stale client can't persist a shape the templates don't understand, and adding a field to a template never needs a migration.
 
 > Nested objects use zod 4's `.prefault({})`, not `.default({})`: `default` short-circuits parsing and would hand back a literal `{}`, leaving `profile.firstName` undefined.
 
@@ -178,7 +177,7 @@ Opening a document seeds a Jotai atom from the server render ([`hooks/useEditor.
 
 ### PDF
 
-[`components/pdf`](components/pdf) holds the two templates. They render under Node as well as in the browser — the font paths resolve to `public/fonts` either way — so a server-side export or an emailed attachment is a small addition rather than a rewrite. In the app the renderer is loaded with `next/dynamic` + `ssr: false`, because pdfkit and its reconciler are browser-only.
+The templates live in [`@resume/pdf`](../../packages/pdf); this app keeps only the preview that drives them ([`components/pdf`](components/pdf)). They render under Node as well as in the browser — the font paths resolve to `public/fonts` either way — which is exactly how the portfolio serves a downloadable CV from a route handler. In this app the renderer is loaded with `next/dynamic` + `ssr: false`, because pdfkit and its reconciler are browser-only.
 
 ### Deployment
 

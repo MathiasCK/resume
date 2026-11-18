@@ -1,7 +1,7 @@
 {
 	"name": "@resume",
 	"private": true,
-	"description": "Monorepo for the self-hosted resume toolkit \u2014 the CV and cover letter builder plus the packages it shares.",
+	"description": "Monorepo for the self-hosted resume toolkit \u2014 the CV and cover letter builder, the portfolio site it feeds, and the packages they share.",
 	"keywords": [
 		"resume",
 		"cv",
@@ -25,7 +25,8 @@
 		"typecheck": "turbo run typecheck",
 		"lint": "biome check .",
 		"format": "biome check --write .",
-		"builder": "bun run dev --filter=@resume/builder"
+		"builder": "bun run dev --filter=@resume/builder",
+		"portfolio": "bun run dev --filter=@resume/portfolio"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.0.6",

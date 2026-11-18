@@ -1,9 +1,9 @@
+import { Skeleton } from "@resume/ui/skeleton";
 import { tryCatch } from "@resume/utils";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { rpc } from "#rpc";
 import { Editor } from "~/components/editor/editor";
-import { Skeleton } from "~/components/ui/skeleton";
 
 export const EditorPageSkeleton = () => (
 	<div className="flex h-dvh flex-col">

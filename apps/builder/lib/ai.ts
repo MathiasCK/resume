@@ -1,8 +1,8 @@
 import "server-only";
 
+import type { ResumeContent } from "@resume/schemas";
+import { formatRange } from "@resume/utils";
 import { env } from "~/lib/env";
-import type { ResumeContent } from "~/lib/schemas";
-import { formatRange } from "~/lib/utils";
 
 /**
  * Plain `provider/model` strings route through the Vercel AI Gateway — no

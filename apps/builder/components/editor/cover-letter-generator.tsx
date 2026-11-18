@@ -1,8 +1,6 @@
 "use client";
 
-import { Loader2, Sparkles } from "lucide-react";
-import { useState } from "react";
-import { Button } from "~/components/ui/button";
+import { Button } from "@resume/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -11,17 +9,19 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-} from "~/components/ui/dialog";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
+} from "@resume/ui/dialog";
+import { Input } from "@resume/ui/input";
+import { Label } from "@resume/ui/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "~/components/ui/select";
-import { Textarea } from "~/components/ui/textarea";
+} from "@resume/ui/select";
+import { Textarea } from "@resume/ui/textarea";
+import { Loader2, Sparkles } from "lucide-react";
+import { useState } from "react";
 import type { DocumentSummary } from "~/data/routes/documents.router";
 import { toParagraphs, useCoverLetterDraft } from "~/hooks/useAi";
 

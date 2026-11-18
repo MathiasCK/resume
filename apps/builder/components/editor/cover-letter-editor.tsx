@@ -1,20 +1,20 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
-import { AccentPicker } from "~/components/editor/accent-picker";
-import { AiButton } from "~/components/editor/ai-button";
-import { CoverLetterGenerator } from "~/components/editor/cover-letter-generator";
-import { TextField } from "~/components/editor/field";
-import { Button } from "~/components/ui/button";
+import { Button } from "@resume/ui/button";
 import {
 	Card,
 	CardAction,
 	CardContent,
 	CardHeader,
 	CardTitle,
-} from "~/components/ui/card";
-import { Label } from "~/components/ui/label";
-import { Textarea } from "~/components/ui/textarea";
+} from "@resume/ui/card";
+import { Label } from "@resume/ui/label";
+import { Textarea } from "@resume/ui/textarea";
+import { Plus, Trash2 } from "lucide-react";
+import { AccentPicker } from "~/components/editor/accent-picker";
+import { AiButton } from "~/components/editor/ai-button";
+import { CoverLetterGenerator } from "~/components/editor/cover-letter-generator";
+import { TextField } from "~/components/editor/field";
 import type { DocumentSummary } from "~/data/routes/documents.router";
 import { useCoverLetterEditor } from "~/hooks/useEditor";
 

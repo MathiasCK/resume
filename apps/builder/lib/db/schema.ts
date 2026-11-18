@@ -1,3 +1,4 @@
+import type { DocumentContent, DocumentKind } from "@resume/schemas";
 import {
 	boolean,
 	index,
@@ -7,7 +8,6 @@ import {
 	timestamp,
 	uuid,
 } from "drizzle-orm/pg-core";
-import type { DocumentContent, DocumentKind } from "~/lib/schemas";
 
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),

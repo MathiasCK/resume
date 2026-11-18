@@ -1,3 +1,4 @@
+import { parseContent, type ResumeContent } from "@resume/schemas";
 import { streamText } from "ai";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
@@ -10,7 +11,6 @@ import {
 import { auth } from "~/lib/auth";
 import { db } from "~/lib/db";
 import { document } from "~/lib/db/schema";
-import { parseContent, type ResumeContent } from "~/lib/schemas";
 
 export const maxDuration = 120;
 

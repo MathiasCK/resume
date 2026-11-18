@@ -2,12 +2,13 @@
 	"name": "@resume/utils",
 	"version": "1.0.0",
 	"private": true,
-	"description": "Shared helpers for the resume apps: tryCatch (tuple-style error handling).",
+	"description": "Shared helpers for the resume apps: tryCatch, cn, date and slug formatting, array moves, id generation.",
 	"keywords": [
 		"resume",
 		"utils",
 		"try-catch",
 		"error-handling",
+		"tailwind",
 		"typescript"
 	],
 	"license": "ISC",
@@ -22,5 +23,12 @@
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"clsx": "^2.1.1",
+		"tailwind-merge": "^2.6.1"
+	},
+	"devDependencies": {
+		"typescript": "^5"
 	}
 }

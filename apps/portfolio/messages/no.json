@@ -1,0 +1,116 @@
+{
+	"meta": {
+		"name": "Mathias Kolberg",
+		"title": "Mathias Kolberg — Frontendutvikler",
+		"description": "Frontendutvikler i Oslo. Grensesnitt, bevegelse og designsystemer."
+	},
+	"nav": {
+		"about": "Om meg",
+		"experience": "Erfaring",
+		"skills": "Ferdigheter",
+		"writing": "Skriving",
+		"contact": "Kontakt",
+		"home": "Til toppen"
+	},
+	"common": {
+		"language": "Språk",
+		"theme": "Bytt tema"
+	},
+	"hero": {
+		"availability": "Ledig fra mars 2027",
+		"lines": ["Frontendutvikler", "som bygger rolige,", "raske grensesnitt."],
+		"intro": "Ni år med å gjøre designfiler om til noe folk faktisk får brukt — i Oslo, stort sett i TypeScript, som regel med stoppeklokka i gang.",
+		"scroll": "Bla"
+	},
+	"about": {
+		"label": "Om meg",
+		"title": "Kortversjonen",
+		"paragraphs": [
+			"Jeg bryr meg om den delen av stacken der arbeidet blir synlig: den første visningen, måten en liste faller på plass på når den er lastet, om et skjema sier fra hva som gikk galt før du må gjette.",
+			"Det meste av det jeg gjør er lite glamorøst — måle, slette, navngi ting ordentlig, og sørge for at den raske veien også er den enkleste for den neste. Animasjonen er de siste fem prosentene, og den fortjener plassen sin først når det under allerede står støtt.",
+			"Nå jobber jeg med designsystemer og bevegelse i et studio i Oslo. Ved siden av bygger jeg små verktøy jeg faktisk bruker selv, som CV-byggeren denne siden henter PDF-en sin fra."
+		],
+		"stats": [
+			{ "value": "9", "label": "År med utvikling for web" },
+			{ "value": "40+", "label": "Nettsteder og produkter lansert" },
+			{ "value": "1,2s", "label": "LCP etter siste ombygging" },
+			{ "value": "AA", "label": "Universell utforming, hver leveranse" }
+		]
+	},
+	"experience": {
+		"label": "Erfaring",
+		"title": "Der jobben ble gjort",
+		"current": "Nå"
+	},
+	"skills": {
+		"label": "Ferdigheter",
+		"title": "Det jeg griper etter"
+	},
+	"background": {
+		"label": "Bakgrunn",
+		"title": "Studert og snakket",
+		"education": "Utdanning",
+		"languages": "Språk"
+	},
+	"writing": {
+		"label": "Skriving",
+		"title": "Notater, innimellom",
+		"posts": [
+			{
+				"slug": "scroll-driven-not-scroll-hijacked",
+				"title": "Styrt av scroll, ikke kapret av den",
+				"date": "2026-09",
+				"readingTime": "6 min",
+				"blurb": "Å knytte animasjon til scrollposisjon er helt greit. Å ta scrollen fra leseren er det ikke. En kort oppskrift på hva som er hva."
+			},
+			{
+				"slug": "a-design-system-is-a-contract",
+				"title": "Et designsystem er en avtale",
+				"date": "2026-05",
+				"readingTime": "8 min",
+				"blurb": "Problemer med adopsjon handler nesten aldri om komponentene. Det som faktisk får et system tatt i bruk, er at alle vet hvem som skylder hvem hva."
+			},
+			{
+				"slug": "a-cv-builder-in-a-weekend",
+				"title": "Jeg bygde en CV-bygger i stedet for å oppdatere CV-en",
+				"date": "2026-02",
+				"readingTime": "5 min",
+				"blurb": "Om omveier, og om hvorfor PDF-en du laster ned herfra blir tegnet av akkurat den samme koden som tegner forhåndsvisningen."
+			},
+			{
+				"slug": "the-end-of-the-config-file",
+				"title": "Tailwind v4 og slutten på konfigurasjonsfila",
+				"date": "2025-11",
+				"readingTime": "4 min",
+				"blurb": "Å flytte tokens inn i CSS hørtes ut som et sidesteg. Et halvår senere har det endret måten jeg leverer arbeid til designere på."
+			}
+		]
+	},
+	"contact": {
+		"label": "Kontakt",
+		"lines": ["Har du noe", "som er verdt å bygge?"],
+		"replies": "Svarer som regel innen en dag",
+		"colophon": "CV-en på denne siden tegnes av de samme malene som byggerappen bruker.",
+		"marquee": [
+			"Ledig fra mars 2027",
+			"Frontendutvikling",
+			"Designsystemer",
+			"Bevegelse",
+			"Oslo"
+		]
+	},
+	"cv": {
+		"download": "Last ned CV",
+		"choose": "Velg en versjon",
+		"variants": {
+			"full": {
+				"label": "Fullstendig CV",
+				"description": "Alle roller, alle punkter. To sider."
+			},
+			"one-page": {
+				"label": "CV på én side",
+				"description": "De to siste rollene, strammet inn. Får plass på én side."
+			}
+		}
+	}
+}

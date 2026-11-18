@@ -1,15 +1,15 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { ACCENT_IDS, ACCENTS, accentOf } from "@resume/schemas";
 import {
 	Card,
 	CardAction,
 	CardContent,
 	CardHeader,
 	CardTitle,
-} from "~/components/ui/card";
-import { ACCENT_IDS, ACCENTS, accentOf } from "~/lib/accents";
-import { cn } from "~/lib/utils";
+} from "@resume/ui/card";
+import { cn } from "@resume/utils";
+import { Check } from "lucide-react";
 
 /**
  * One accent drives both templates, so a CV and the cover letter sent with it

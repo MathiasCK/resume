@@ -1,8 +1,6 @@
 "use client";
 
-import { Check, ImagePlus, Loader2, Trash2, User } from "lucide-react";
-import { useRef, useState } from "react";
-import { Button } from "~/components/ui/button";
+import { Button } from "@resume/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -10,11 +8,13 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-} from "~/components/ui/dialog";
-import { Label } from "~/components/ui/label";
-import { Skeleton } from "~/components/ui/skeleton";
+} from "@resume/ui/dialog";
+import { Label } from "@resume/ui/label";
+import { Skeleton } from "@resume/ui/skeleton";
+import { cn } from "@resume/utils";
+import { Check, ImagePlus, Loader2, Trash2, User } from "lucide-react";
+import { useRef, useState } from "react";
 import { useDeletePhoto, usePhotos, useUploadPhoto } from "~/hooks/usePhotos";
-import { cn } from "~/lib/utils";
 
 /**
  * Photos live in a per-user library rather than on the document, so one upload

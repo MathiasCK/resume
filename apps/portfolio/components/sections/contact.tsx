@@ -1,0 +1,88 @@
+import type { Locale } from "@resume/i18n";
+import { ArrowUpRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { DownloadCv } from "~/components/download-cv";
+import { Magnetic } from "~/components/ui/magnetic";
+import { Marquee } from "~/components/ui/marquee";
+import { Reveal } from "~/components/ui/reveal";
+import { RevealLines } from "~/components/ui/reveal-lines";
+import { resumeFor } from "~/data/resume";
+import { socials } from "~/data/site";
+
+// Read at module scope: `cacheComponents` treats the clock as dynamic input.
+const year = new Date().getFullYear();
+
+export const Contact = async ({ locale }: { locale: Locale }) => {
+	const t = await getTranslations({ locale, namespace: "contact" });
+	const { profile } = resumeFor(locale);
+	const fullName = [profile.firstName, profile.lastName]
+		.filter(Boolean)
+		.join(" ");
+
+	return (
+		<footer id="contact" className="scroll-mt-24 border-border border-t">
+			<div className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
+				<p className="font-mono text-muted-foreground text-xs uppercase tracking-[0.18em]">
+					<span className="text-foreground/30">06</span> {t("label")}
+				</p>
+
+				<h2 className="mt-6 font-semibold text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-[-0.04em]">
+					<RevealLines lines={t.raw("lines") as string[]} />
+				</h2>
+
+				<Reveal
+					stagger={0.1}
+					className="mt-12 flex flex-col gap-10 border-border border-t pt-10 sm:flex-row sm:items-start sm:justify-between"
+				>
+					<div className="flex flex-col gap-4">
+						<Magnetic>
+							<a
+								href={`mailto:${profile.email}`}
+								className="group inline-flex items-center gap-2 font-medium text-xl tracking-[-0.02em] sm:text-2xl"
+							>
+								{profile.email}
+								<ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+							</a>
+						</Magnetic>
+
+						<p className="text-muted-foreground text-sm">
+							{profile.location} · {t("replies")}
+						</p>
+					</div>
+
+					<div className="flex flex-col items-start gap-5 sm:items-end">
+						<ul className="flex flex-wrap gap-x-5 gap-y-2">
+							{socials.map((social) => (
+								<li key={social.label}>
+									<a
+										href={social.href}
+										target="_blank"
+										rel="noreferrer"
+										className="text-muted-foreground text-sm underline-offset-4 transition-colors hover:text-foreground hover:underline"
+									>
+										{social.label}
+									</a>
+								</li>
+							))}
+						</ul>
+
+						<DownloadCv size="default" />
+					</div>
+				</Reveal>
+			</div>
+
+			<div className="border-border border-t">
+				<Marquee items={t.raw("marquee") as string[]} />
+			</div>
+
+			<div className="border-border border-t">
+				<div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-muted-foreground text-xs sm:px-8">
+					<p>
+						© {year} {fullName}
+					</p>
+					<p>{t("colophon")}</p>
+				</div>
+			</div>
+		</footer>
+	);
+};

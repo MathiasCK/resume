@@ -1,0 +1,35 @@
+{
+	"name": "@resume/schemas",
+	"version": "1.0.0",
+	"private": true,
+	"description": "The shape of a CV and a cover letter \u2014 zod schemas, inferred types, accent palette, and empty-value factories shared by every resume app.",
+	"keywords": [
+		"resume",
+		"cv",
+		"cover-letter",
+		"zod",
+		"schema",
+		"typescript"
+	],
+	"license": "ISC",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"module": "./src/index.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"default": "./src/index.ts"
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@resume/i18n": "workspace:^",
+		"@resume/utils": "workspace:^",
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"typescript": "^5"
+	}
+}

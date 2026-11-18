@@ -1,5 +1,27 @@
 "use client";
 
+import {
+	emptyEducation,
+	emptyExperience,
+	emptyLanguage,
+	emptyLink,
+	emptyReference,
+	emptySkillGroup,
+	type ResumeSection,
+	SECTION_LABELS,
+} from "@resume/schemas";
+import { Button } from "@resume/ui/button";
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "@resume/ui/card";
+import { Label } from "@resume/ui/label";
+import { Switch } from "@resume/ui/switch";
+import { Textarea } from "@resume/ui/textarea";
+import { move } from "@resume/utils";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
 import { AccentPicker } from "~/components/editor/accent-picker";
@@ -11,29 +33,7 @@ import {
 } from "~/components/editor/field";
 import { PhotoPicker } from "~/components/editor/photo-picker";
 import { SortableList, SortableRow } from "~/components/editor/sortable-list";
-import { Button } from "~/components/ui/button";
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "~/components/ui/card";
-import { Label } from "~/components/ui/label";
-import { Switch } from "~/components/ui/switch";
-import { Textarea } from "~/components/ui/textarea";
 import { useResumeEditor } from "~/hooks/useEditor";
-import {
-	emptyEducation,
-	emptyExperience,
-	emptyLanguage,
-	emptyLink,
-	emptyReference,
-	emptySkillGroup,
-	type ResumeSection,
-	SECTION_LABELS,
-} from "~/lib/schemas";
-import { move } from "~/lib/utils";
 
 const EntryCard = ({
 	id,

@@ -1,20 +1,19 @@
 "use client";
 
 import { usePDF } from "@react-pdf/renderer";
-import { Download, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
-import { CoverLetterDocument } from "~/components/pdf/cover-letter-document";
-import { ResumeDocument } from "~/components/pdf/resume-document";
-import { Button } from "~/components/ui/button";
-import { useDebounced } from "~/hooks/useDebounced";
-import { PREVIEW_DELAY } from "~/lib/constants";
+import { CoverLetterDocument, ResumeDocument } from "@resume/pdf";
 import type {
 	CoverLetterContent,
 	DocumentContent,
 	DocumentKind,
 	ResumeContent,
-} from "~/lib/schemas";
-import { slugify } from "~/lib/utils";
+} from "@resume/schemas";
+import { Button } from "@resume/ui/button";
+import { slugify } from "@resume/utils";
+import { Download, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
+import { useDebounced } from "~/hooks/useDebounced";
+import { PREVIEW_DELAY } from "~/lib/constants";
 
 type Props = {
 	kind: DocumentKind;

@@ -1,15 +1,15 @@
 "use client";
 
+import { Button } from "@resume/ui/button";
+import { Input } from "@resume/ui/input";
+import { ThemeToggle } from "@resume/ui/theme-toggle";
+import { TooltipProvider } from "@resume/ui/tooltip";
 import { ArrowLeft, Check, CloudOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { CoverLetterEditor } from "~/components/editor/cover-letter-editor";
 import { ResumeEditor } from "~/components/editor/resume-editor";
 import { PreviewPanel } from "~/components/pdf/preview-panel";
-import { ThemeToggle } from "~/components/theme-toggle";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import { TooltipProvider } from "~/components/ui/tooltip";
 import type {
 	DocumentSummary,
 	StoredDocument,

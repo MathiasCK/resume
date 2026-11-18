@@ -1,12 +1,8 @@
 "use client";
 
+import { Button } from "@resume/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@resume/ui/tooltip";
 import { Loader2, Sparkles } from "lucide-react";
-import { Button } from "~/components/ui/button";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "~/components/ui/tooltip";
 import { useRewrite } from "~/hooks/useAi";
 
 type Props = {

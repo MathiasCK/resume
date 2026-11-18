@@ -1,19 +1,19 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { type FormEvent, Suspense, useState } from "react";
-import { Button } from "~/components/ui/button";
+import { Button } from "@resume/ui/button";
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from "~/components/ui/card";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
-import { Skeleton } from "~/components/ui/skeleton";
+} from "@resume/ui/card";
+import { Input } from "@resume/ui/input";
+import { Label } from "@resume/ui/label";
+import { Skeleton } from "@resume/ui/skeleton";
+import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { type FormEvent, Suspense, useState } from "react";
 import { signIn } from "~/lib/auth-client";
 
 export const SignInFormSkeleton = () => (

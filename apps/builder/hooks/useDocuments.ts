@@ -1,10 +1,10 @@
 "use client";
 
+import type { DocumentKind } from "@resume/schemas";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { rpc } from "#rpc";
-import type { DocumentKind } from "~/lib/schemas";
 
 /**
  * Lists are fetched by the server components that render them, so mutations

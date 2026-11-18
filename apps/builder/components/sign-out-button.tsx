@@ -1,8 +1,8 @@
 "use client";
 
+import { Button } from "@resume/ui/button";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Button } from "~/components/ui/button";
 import { signOut } from "~/lib/auth-client";
 
 export const SignOutButton = () => {

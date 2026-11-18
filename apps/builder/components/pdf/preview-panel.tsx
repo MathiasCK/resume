@@ -1,9 +1,9 @@
 "use client";
 
+import type { DocumentKind } from "@resume/schemas";
+import { Skeleton } from "@resume/ui/skeleton";
 import dynamic from "next/dynamic";
-import { Skeleton } from "~/components/ui/skeleton";
 import { useEditorContent } from "~/hooks/useEditor";
-import type { DocumentKind } from "~/lib/schemas";
 
 // react-pdf is browser-only (pdfkit + a custom reconciler), so it must stay
 // out of the server bundle entirely.

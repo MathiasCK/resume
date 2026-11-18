@@ -5,15 +5,15 @@
 	"tsx": true,
 	"tailwind": {
 		"config": "",
-		"css": "app/globals.css",
+		"css": "../../packages/ui/src/theme.css",
 		"baseColor": "neutral",
 		"cssVariables": true,
 		"prefix": ""
 	},
 	"aliases": {
 		"components": "~/components",
-		"utils": "~/lib/utils",
-		"ui": "~/components/ui",
+		"utils": "@resume/utils",
+		"ui": "@resume/ui",
 		"lib": "~/lib",
 		"hooks": "~/hooks"
 	},

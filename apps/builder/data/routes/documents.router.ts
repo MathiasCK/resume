@@ -1,15 +1,15 @@
-import { type InferRouterOutputs, SRPCError } from "@srpc/core";
-import { and, desc, eq } from "drizzle-orm";
-import { requireUser, s } from "~/data/srpc";
-import { db } from "~/lib/db";
-import { document } from "~/lib/db/schema";
 import {
 	type DocumentContent,
 	type DocumentKind,
 	documentKindSchema,
 	emptyContent,
 	parseContent,
-} from "~/lib/schemas";
+} from "@resume/schemas";
+import { type InferRouterOutputs, SRPCError } from "@srpc/core";
+import { and, desc, eq } from "drizzle-orm";
+import { requireUser, s } from "~/data/srpc";
+import { db } from "~/lib/db";
+import { document } from "~/lib/db/schema";
 
 const DEFAULT_TITLES: Record<DocumentKind, string> = {
 	resume: "Untitled CV",

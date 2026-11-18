@@ -1,11 +1,11 @@
 "use client";
 
+import { Input } from "@resume/ui/input";
+import { Label } from "@resume/ui/label";
+import { Textarea } from "@resume/ui/textarea";
+import { cn } from "@resume/utils";
 import type { ComponentProps, ReactNode } from "react";
 import { useId } from "react";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
-import { Textarea } from "~/components/ui/textarea";
-import { cn } from "~/lib/utils";
 
 type FieldProps = {
 	label: string;

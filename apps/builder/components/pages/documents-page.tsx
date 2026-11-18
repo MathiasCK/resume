@@ -1,3 +1,6 @@
+import { Card, CardContent } from "@resume/ui/card";
+import { Skeleton } from "@resume/ui/skeleton";
+import { ThemeToggle } from "@resume/ui/theme-toggle";
 import { FileText, Mail } from "lucide-react";
 import Link from "next/link";
 import { type PropsWithChildren, Suspense } from "react";
@@ -8,9 +11,6 @@ import {
 	NewResumeButton,
 } from "~/components/new-document-buttons";
 import { SignOutButton } from "~/components/sign-out-button";
-import { ThemeToggle } from "~/components/theme-toggle";
-import { Card, CardContent } from "~/components/ui/card";
-import { Skeleton } from "~/components/ui/skeleton";
 
 const relative = (date: Date) => {
 	const minutes = Math.round((Date.now() - date.getTime()) / 60_000);

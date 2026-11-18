@@ -1,7 +1,7 @@
 "use client";
 
+import { Button } from "@resume/ui/button";
 import { Loader2, Mail, Plus } from "lucide-react";
-import { Button } from "~/components/ui/button";
 import { useCreateDocument } from "~/hooks/useDocuments";
 
 export const NewDocumentButtons = () => {

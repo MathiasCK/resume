@@ -1,0 +1,51 @@
+{
+	"name": "@resume/i18n",
+	"version": "1.0.0",
+	"private": true,
+	"description": "The i18n setup shared by the resume apps — locale constants, next-intl routing and navigation, a request-config message loader, and the proxy helpers that put a locale in front of every route.",
+	"keywords": [
+		"resume",
+		"i18n",
+		"internationalization",
+		"localization",
+		"next-intl",
+		"nextjs"
+	],
+	"license": "ISC",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"module": "./src/index.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"default": "./src/index.ts"
+		},
+		"./routing": {
+			"types": "./src/routing.ts",
+			"default": "./src/routing.ts"
+		},
+		"./navigation": {
+			"types": "./src/navigation.ts",
+			"default": "./src/navigation.ts"
+		},
+		"./server": {
+			"types": "./src/server.ts",
+			"default": "./src/server.ts"
+		},
+		"./proxy": {
+			"types": "./src/proxy.ts",
+			"default": "./src/proxy.ts"
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"peerDependencies": {
+		"next": "^16",
+		"next-intl": "^4",
+		"react": "^19"
+	},
+	"devDependencies": {
+		"typescript": "^5"
+	}
+}

@@ -1,6 +1,6 @@
 # 📄 Resume
 
-Monorepo for a self-hosted CV and cover letter toolkit — the thing you stop paying resume.io for. Fill in a structured editor, watch the PDF rebuild as you type, download it.
+Monorepo for a self-hosted CV and cover letter toolkit — the thing you stop paying resume.io for. Fill in a structured editor, watch the PDF rebuild as you type, download it. Then let the portfolio site hand that same PDF to anyone who asks.
 
 ## 📖 Overview
 
@@ -9,28 +9,49 @@ A [Turborepo](https://turbo.build/repo) monorepo on [Bun](https://bun.sh) worksp
 | App | What it is |
 | --- | --- |
 | [`apps/builder`](apps/builder) | `@resume/builder` — the Next.js builder: structured CV + cover letter editor, live PDF preview that *is* the downloaded file, AI writing help, many saved documents, invite-only auth on Neon. |
+| [`apps/portfolio`](apps/portfolio) | `@resume/portfolio` — the personal site: one scroll-animated page (GSAP) telling the CV's story in English or Norwegian, with a "Download CV" button that renders a chosen version, in the chosen language, through the builder's own PDF templates. |
 
 | Package | What it is |
 | --- | --- |
-| [`packages/utils`](packages/utils) | `@resume/utils` — shared helpers (`tryCatch`), consumed straight from source. |
+| [`packages/i18n`](packages/i18n) | `@resume/i18n` — the locale setup: next-intl routing, the message-catalog loader, proxy helpers. |
+| [`packages/schemas`](packages/schemas) | `@resume/schemas` — what a CV and a cover letter *are*: zod schemas, inferred types, accents, factories. |
+| [`packages/pdf`](packages/pdf) | `@resume/pdf` — the printed templates. One per document kind, shared by both apps. |
+| [`packages/ui`](packages/ui) | `@resume/ui` — the design system: one Tailwind theme, one set of shadcn primitives. |
+| [`packages/utils`](packages/utils) | `@resume/utils` — shared helpers (`tryCatch`, `cn`, date and slug formatting). |
+
+Everything shared lives in `packages/`, consumed straight from source with no build step. The rule the repo follows: **if both apps need it, it is not allowed to live in an app.**
 
 ## 📁 Project structure
 
 ```
 resume/
 ├── apps/
-│   └── builder/              # 📄 @resume/builder — the Next.js app
-│       ├── app/              #    routes: /, /editor/[id], /sign-in, /api/*
-│       ├── components/       #    editor/ · pdf/ · pages/ · ui/ (shadcn)
-│       ├── data/             #    srpc routers + client/server callers
-│       ├── hooks/            #    TanStack mutations, editor atoms, AI calls
-│       ├── lib/              #    db (Drizzle/Neon) · auth · env · schemas · ai
+│   ├── builder/              # 📄 @resume/builder — the editor
+│   │   ├── app/              #    routes: /, /editor/[id], /sign-in, /api/*
+│   │   ├── components/       #    editor/ · pdf/ (preview) · pages/
+│   │   ├── data/             #    srpc routers + client/server callers
+│   │   ├── hooks/            #    TanStack mutations, editor atoms, AI calls
+│   │   ├── lib/              #    db (Drizzle/Neon) · auth · env · ai
+│   │   ├── public/fonts/     #    Inter, embedded into every PDF
+│   │   ├── scripts/          #    create-user
+│   │   └── …                 #    see apps/builder/README.md
+│   │
+│   └── portfolio/            # ✨ @resume/portfolio — the personal site
+│       ├── app/              #    /[locale], /api/cv/[locale]/[slug] → PDF
+│       ├── components/       #    sections/ · ui/ (GSAP primitives) · pages/
+│       ├── data/             #    placeholder CV per locale + addresses
+│       ├── messages/         #    en.json · no.json — all readable copy
+│       ├── i18n/request.ts   #    next-intl catalog loader
+│       ├── lib/gsap.ts       #    plugin registration + reduced-motion gate
 │       ├── public/fonts/     #    Inter, embedded into every PDF
-│       ├── scripts/          #    create-user
-│       └── …                 #    see apps/builder/README.md
+│       └── …                 #    see apps/portfolio/README.md
 │
 ├── packages/
-│   └── utils/                # 🧰 @resume/utils — tryCatch
+│   ├── i18n/                 # 🌍 @resume/i18n — locales, next-intl, proxy helpers
+│   ├── schemas/              # 🧬 @resume/schemas — the document shape (zod)
+│   ├── pdf/                  # 🖨️  @resume/pdf — the printed templates
+│   ├── ui/                   # 🎨 @resume/ui — theme.css + shadcn primitives
+│   └── utils/                # 🧰 @resume/utils — tryCatch, cn, formatting
 │
 ├── package.json              # 🧰 Root workspace + Turbo scripts
 ├── turbo.json                # ⚙️  Turborepo task pipeline
@@ -52,7 +73,9 @@ Config common to every workspace lives at the root:
 
 - **Runtime / package manager**: [Bun](https://bun.sh) ⚡ · [Turborepo](https://turbo.build/repo)
 - **Language**: TypeScript 💙
-- **App**: Next.js 16 (App Router, Cache Components) · React 19 · [Tailwind CSS v4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) · [TanStack Query](https://tanstack.com/query) · [Jotai](https://jotai.org) · [dnd-kit](https://dndkit.com)
+- **Apps**: Next.js 16 (App Router, Cache Components) · React 19 · [Tailwind CSS v4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com)
+- **Builder**: [TanStack Query](https://tanstack.com/query) · [Jotai](https://jotai.org) · [dnd-kit](https://dndkit.com)
+- **Portfolio**: [GSAP](https://gsap.com) + ScrollTrigger, through [`@gsap/react`](https://gsap.com/resources/React) · [next-intl](https://next-intl.dev) (`/en`, `/no`)
 - **Data / auth**: [srpc](https://jsr.io/@srpc/core) type-safe RPC · [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
 - **PDF**: [@react-pdf/renderer](https://react-pdf.org)
 - **AI**: [Vercel AI SDK](https://ai-sdk.dev) 7 through the [AI Gateway](https://vercel.com/docs/ai-gateway)
@@ -70,7 +93,7 @@ Install everything from the repo root — Bun links all workspaces into a single
 bun install
 ```
 
-Then set up the app's environment and seed an account: see [`apps/builder/README.md`](apps/builder/README.md).
+Then set up the builder's environment and seed an account: see [`apps/builder/README.md`](apps/builder/README.md). The portfolio needs no configuration at all.
 
 ## 🧰 Monorepo (Turborepo)
 
@@ -87,9 +110,10 @@ bun run format     # biome check --write .
 Convenience shortcuts and per-app filters:
 
 ```bash
-bun run builder    # the builder dev server only
+bun run builder    # the builder dev server only   (https://localhost:3000)
+bun run portfolio  # the portfolio dev server only (http://localhost:3001)
 
-bunx turbo run build --filter=@resume/builder
+bunx turbo run build --filter=@resume/portfolio
 ```
 
 The pipeline lives in [`turbo.json`](turbo.json). Each app's build declares the env vars it reads, so Turbo's cache key changes when they do. Turbo's cache (`.turbo`) and `.tsbuildinfo` files are git-ignored.
@@ -104,5 +128,10 @@ Each workspace documents itself. Start there for anything beyond the overview ab
 
 | | |
 | --- | --- |
-| [`apps/builder/README.md`](apps/builder/README.md) | The document model, the server-component/client-leaf split, the srpc layer, how editing and autosave work, the PDF templates, env vars and deployment. |
-| [`packages/utils/README.md`](packages/utils/README.md) | `tryCatch`. |
+| [`apps/builder/README.md`](apps/builder/README.md) | The document model, the server-component/client-leaf split, the srpc layer, how editing and autosave work, env vars and deployment. |
+| [`apps/portfolio/README.md`](apps/portfolio/README.md) | The sections, the motion primitives and the reduced-motion gate, how the "Download CV" route works, and where the placeholder content lives. |
+| [`packages/i18n/README.md`](packages/i18n/README.md) | The locales, the entry points, and where the locale comes from. |
+| [`packages/schemas/README.md`](packages/schemas/README.md) | The document schema, the localized section labels, and why it is a package. |
+| [`packages/pdf/README.md`](packages/pdf/README.md) | The templates, server vs. browser rendering, and the font requirement. |
+| [`packages/ui/README.md`](packages/ui/README.md) | The theme, the `@source` rule Tailwind needs, and adding a shadcn component. |
+| [`packages/utils/README.md`](packages/utils/README.md) | `tryCatch`, `cn`, date formatting. |
