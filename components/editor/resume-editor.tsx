@@ -1,0 +1,566 @@
+"use client";
+
+import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import type { PropsWithChildren, ReactNode } from "react";
+import { AiButton } from "~/components/editor/ai-button";
+import {
+	MonthField,
+	TextAreaField,
+	TextField,
+} from "~/components/editor/field";
+import { SortableList, SortableRow } from "~/components/editor/sortable-list";
+import { Button } from "~/components/ui/button";
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from "~/components/ui/card";
+import { Label } from "~/components/ui/label";
+import { Switch } from "~/components/ui/switch";
+import { Textarea } from "~/components/ui/textarea";
+import { useResumeEditor } from "~/hooks/useEditor";
+import {
+	emptyEducation,
+	emptyExperience,
+	emptyLanguage,
+	emptyLink,
+	emptySkillGroup,
+	type ResumeSection,
+	SECTION_LABELS,
+} from "~/lib/schemas";
+import { move } from "~/lib/utils";
+
+const EntryCard = ({
+	id,
+	onRemove,
+	children,
+}: PropsWithChildren<{ id: string; onRemove: () => void }>) => (
+	<SortableRow id={id}>
+		{(handle) => (
+			<div className="rounded-lg border bg-card p-3">
+				<div className="mb-2 flex items-center justify-between">
+					{handle}
+					<Button
+						type="button"
+						size="icon"
+						variant="ghost"
+						className="size-7 text-muted-foreground hover:text-destructive"
+						onClick={onRemove}
+						aria-label="Remove entry"
+					>
+						<Trash2 className="size-4" />
+					</Button>
+				</div>
+				<div className="grid gap-3">{children}</div>
+			</div>
+		)}
+	</SortableRow>
+);
+
+const SectionCard = ({
+	section,
+	onAdd,
+	onMove,
+	children,
+}: PropsWithChildren<{
+	section: ResumeSection;
+	onAdd: () => void;
+	onMove: (section: ResumeSection, delta: number) => void;
+}>) => (
+	<Card>
+		<CardHeader>
+			<CardTitle className="text-base">{SECTION_LABELS[section]}</CardTitle>
+			<CardAction className="flex items-center gap-1">
+				<Button
+					type="button"
+					size="icon"
+					variant="ghost"
+					className="size-7"
+					onClick={() => onMove(section, -1)}
+					aria-label={`Move ${SECTION_LABELS[section]} up`}
+				>
+					<ChevronUp className="size-4" />
+				</Button>
+				<Button
+					type="button"
+					size="icon"
+					variant="ghost"
+					className="size-7"
+					onClick={() => onMove(section, 1)}
+					aria-label={`Move ${SECTION_LABELS[section]} down`}
+				>
+					<ChevronDown className="size-4" />
+				</Button>
+				<Button type="button" size="sm" variant="outline" onClick={onAdd}>
+					<Plus className="size-4" />
+					Add
+				</Button>
+			</CardAction>
+		</CardHeader>
+		<CardContent className="grid gap-3">{children}</CardContent>
+	</Card>
+);
+
+export const ResumeEditor = () => {
+	const { content, patch, addItem, updateItem, removeItem, moveItem } =
+		useResumeEditor();
+
+	if (!content) return null;
+
+	const { profile, sectionOrder } = content;
+
+	const moveSection = (section: ResumeSection, delta: number) => {
+		const from = sectionOrder.indexOf(section);
+		const to = from + delta;
+
+		if (to < 0 || to >= sectionOrder.length) return;
+
+		patch({ sectionOrder: move(sectionOrder, from, to) });
+	};
+
+	const sections: Record<ResumeSection, ReactNode> = {
+		experience: (
+			<SectionCard
+				section="experience"
+				onAdd={() => addItem("experience", emptyExperience())}
+				onMove={moveSection}
+			>
+				<SortableList
+					items={content.experience}
+					onMove={(from, to) => moveItem("experience", from, to)}
+				>
+					{(entry) => (
+						<EntryCard
+							key={entry.id}
+							id={entry.id}
+							onRemove={() => removeItem("experience", entry.id)}
+						>
+							<div className="grid gap-3 sm:grid-cols-2">
+								<TextField
+									label="Role"
+									value={entry.role}
+									onChange={(event) =>
+										updateItem("experience", entry.id, {
+											role: event.target.value,
+										})
+									}
+								/>
+								<TextField
+									label="Company"
+									value={entry.company}
+									onChange={(event) =>
+										updateItem("experience", entry.id, {
+											company: event.target.value,
+										})
+									}
+								/>
+								<TextField
+									label="Location"
+									value={entry.location}
+									onChange={(event) =>
+										updateItem("experience", entry.id, {
+											location: event.target.value,
+										})
+									}
+								/>
+								<div className="flex items-end gap-3">
+									<MonthField
+										label="From"
+										className="flex-1"
+										value={entry.startDate}
+										onChange={(event) =>
+											updateItem("experience", entry.id, {
+												startDate: event.target.value,
+											})
+										}
+									/>
+									<MonthField
+										label="To"
+										className="flex-1"
+										disabled={entry.current}
+										value={entry.endDate}
+										onChange={(event) =>
+											updateItem("experience", entry.id, {
+												endDate: event.target.value,
+											})
+										}
+									/>
+								</div>
+							</div>
+
+							<div className="flex items-center gap-2">
+								<Switch
+									id={`current-${entry.id}`}
+									checked={entry.current}
+									onCheckedChange={(current) =>
+										updateItem("experience", entry.id, { current })
+									}
+								/>
+								<Label htmlFor={`current-${entry.id}`}>I work here now</Label>
+							</div>
+
+							<div className="grid gap-2">
+								<Label>Highlights</Label>
+								{entry.bullets.map((bullet, index) => (
+									<div key={index} className="grid gap-1">
+										<div className="flex items-start gap-2">
+											<Textarea
+												className="flex-1"
+												rows={2}
+												value={bullet}
+												placeholder="What you did, and what came of it"
+												onChange={(event) =>
+													updateItem("experience", entry.id, {
+														bullets: entry.bullets.map((item, i) =>
+															i === index ? event.target.value : item,
+														),
+													})
+												}
+											/>
+											<Button
+												type="button"
+												size="icon"
+												variant="ghost"
+												className="size-8 text-muted-foreground hover:text-destructive"
+												aria-label="Remove highlight"
+												onClick={() =>
+													updateItem("experience", entry.id, {
+														bullets: entry.bullets.filter(
+															(_, i) => i !== index,
+														),
+													})
+												}
+											>
+												<Trash2 className="size-4" />
+											</Button>
+										</div>
+										<div className="flex justify-end">
+											<AiButton
+												value={bullet}
+												mode="bullet"
+												onRewrite={(text) =>
+													updateItem("experience", entry.id, {
+														bullets: entry.bullets.map((item, i) =>
+															i === index ? text : item,
+														),
+													})
+												}
+											/>
+										</div>
+									</div>
+								))}
+								<Button
+									type="button"
+									size="sm"
+									variant="ghost"
+									className="justify-self-start"
+									onClick={() =>
+										updateItem("experience", entry.id, {
+											bullets: [...entry.bullets, ""],
+										})
+									}
+								>
+									<Plus className="size-4" />
+									Add highlight
+								</Button>
+							</div>
+						</EntryCard>
+					)}
+				</SortableList>
+			</SectionCard>
+		),
+
+		education: (
+			<SectionCard
+				section="education"
+				onAdd={() => addItem("education", emptyEducation())}
+				onMove={moveSection}
+			>
+				<SortableList
+					items={content.education}
+					onMove={(from, to) => moveItem("education", from, to)}
+				>
+					{(entry) => (
+						<EntryCard
+							key={entry.id}
+							id={entry.id}
+							onRemove={() => removeItem("education", entry.id)}
+						>
+							<div className="grid gap-3 sm:grid-cols-2">
+								<TextField
+									label="Degree"
+									value={entry.degree}
+									onChange={(event) =>
+										updateItem("education", entry.id, {
+											degree: event.target.value,
+										})
+									}
+								/>
+								<TextField
+									label="School"
+									value={entry.school}
+									onChange={(event) =>
+										updateItem("education", entry.id, {
+											school: event.target.value,
+										})
+									}
+								/>
+								<MonthField
+									label="From"
+									value={entry.startDate}
+									onChange={(event) =>
+										updateItem("education", entry.id, {
+											startDate: event.target.value,
+										})
+									}
+								/>
+								<MonthField
+									label="To"
+									value={entry.endDate}
+									onChange={(event) =>
+										updateItem("education", entry.id, {
+											endDate: event.target.value,
+										})
+									}
+								/>
+							</div>
+							<TextAreaField
+								label="Notes"
+								rows={2}
+								value={entry.description}
+								onChange={(event) =>
+									updateItem("education", entry.id, {
+										description: event.target.value,
+									})
+								}
+							/>
+						</EntryCard>
+					)}
+				</SortableList>
+			</SectionCard>
+		),
+
+		skills: (
+			<SectionCard
+				section="skills"
+				onAdd={() => addItem("skills", emptySkillGroup())}
+				onMove={moveSection}
+			>
+				<SortableList
+					items={content.skills}
+					onMove={(from, to) => moveItem("skills", from, to)}
+				>
+					{(group) => (
+						<EntryCard
+							key={group.id}
+							id={group.id}
+							onRemove={() => removeItem("skills", group.id)}
+						>
+							<TextField
+								label="Group"
+								placeholder="Frontend"
+								value={group.name}
+								onChange={(event) =>
+									updateItem("skills", group.id, { name: event.target.value })
+								}
+							/>
+							<TextField
+								label="Skills"
+								placeholder="React, TypeScript, CSS"
+								hint={
+									<span className="text-muted-foreground text-xs">
+										comma separated
+									</span>
+								}
+								value={group.items.join(", ")}
+								onChange={(event) =>
+									updateItem("skills", group.id, {
+										items: event.target.value
+											.split(",")
+											.map((item) => item.trim())
+											.filter(Boolean),
+									})
+								}
+							/>
+						</EntryCard>
+					)}
+				</SortableList>
+			</SectionCard>
+		),
+
+		languages: (
+			<SectionCard
+				section="languages"
+				onAdd={() => addItem("languages", emptyLanguage())}
+				onMove={moveSection}
+			>
+				<SortableList
+					items={content.languages}
+					onMove={(from, to) => moveItem("languages", from, to)}
+				>
+					{(language) => (
+						<EntryCard
+							key={language.id}
+							id={language.id}
+							onRemove={() => removeItem("languages", language.id)}
+						>
+							<div className="grid gap-3 sm:grid-cols-2">
+								<TextField
+									label="Language"
+									value={language.name}
+									onChange={(event) =>
+										updateItem("languages", language.id, {
+											name: event.target.value,
+										})
+									}
+								/>
+								<TextField
+									label="Level"
+									placeholder="Native · Fluent · Working"
+									value={language.level}
+									onChange={(event) =>
+										updateItem("languages", language.id, {
+											level: event.target.value,
+										})
+									}
+								/>
+							</div>
+						</EntryCard>
+					)}
+				</SortableList>
+			</SectionCard>
+		),
+
+		links: (
+			<SectionCard
+				section="links"
+				onAdd={() => addItem("links", emptyLink())}
+				onMove={moveSection}
+			>
+				<SortableList
+					items={content.links}
+					onMove={(from, to) => moveItem("links", from, to)}
+				>
+					{(link) => (
+						<EntryCard
+							key={link.id}
+							id={link.id}
+							onRemove={() => removeItem("links", link.id)}
+						>
+							<div className="grid gap-3 sm:grid-cols-2">
+								<TextField
+									label="Label"
+									placeholder="GitHub"
+									value={link.label}
+									onChange={(event) =>
+										updateItem("links", link.id, { label: event.target.value })
+									}
+								/>
+								<TextField
+									label="URL"
+									placeholder="github.com/you"
+									value={link.url}
+									onChange={(event) =>
+										updateItem("links", link.id, { url: event.target.value })
+									}
+								/>
+							</div>
+						</EntryCard>
+					)}
+				</SortableList>
+			</SectionCard>
+		),
+	};
+
+	return (
+		<div className="grid gap-4">
+			<Card>
+				<CardHeader>
+					<CardTitle className="text-base">Profile</CardTitle>
+				</CardHeader>
+				<CardContent className="grid gap-3">
+					<div className="grid gap-3 sm:grid-cols-2">
+						<TextField
+							label="First name"
+							value={profile.firstName}
+							onChange={(event) =>
+								patch({
+									profile: { ...profile, firstName: event.target.value },
+								})
+							}
+						/>
+						<TextField
+							label="Last name"
+							value={profile.lastName}
+							onChange={(event) =>
+								patch({ profile: { ...profile, lastName: event.target.value } })
+							}
+						/>
+					</div>
+					<TextField
+						label="Headline"
+						placeholder="Senior Frontend Developer"
+						value={profile.headline}
+						onChange={(event) =>
+							patch({ profile: { ...profile, headline: event.target.value } })
+						}
+					/>
+					<div className="grid gap-3 sm:grid-cols-2">
+						<TextField
+							label="Email"
+							type="email"
+							value={profile.email}
+							onChange={(event) =>
+								patch({ profile: { ...profile, email: event.target.value } })
+							}
+						/>
+						<TextField
+							label="Phone"
+							value={profile.phone}
+							onChange={(event) =>
+								patch({ profile: { ...profile, phone: event.target.value } })
+							}
+						/>
+						<TextField
+							label="Location"
+							value={profile.location}
+							onChange={(event) =>
+								patch({ profile: { ...profile, location: event.target.value } })
+							}
+						/>
+						<TextField
+							label="Website"
+							value={profile.website}
+							onChange={(event) =>
+								patch({ profile: { ...profile, website: event.target.value } })
+							}
+						/>
+					</div>
+					<TextAreaField
+						label="Summary"
+						rows={4}
+						value={profile.summary}
+						hint={
+							<AiButton
+								value={profile.summary}
+								mode="summary"
+								onRewrite={(summary) =>
+									patch({ profile: { ...profile, summary } })
+								}
+							/>
+						}
+						onChange={(event) =>
+							patch({ profile: { ...profile, summary: event.target.value } })
+						}
+					/>
+				</CardContent>
+			</Card>
+
+			{sectionOrder.map((section) => (
+				<div key={section}>{sections[section]}</div>
+			))}
+		</div>
+	);
+};

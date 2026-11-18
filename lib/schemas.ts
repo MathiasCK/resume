@@ -1,0 +1,200 @@
+import { z } from "zod";
+import { newId } from "~/lib/utils";
+
+export const DOCUMENT_KINDS = ["resume", "cover-letter"] as const;
+
+export const documentKindSchema = z.enum(DOCUMENT_KINDS);
+
+export type DocumentKind = z.infer<typeof documentKindSchema>;
+
+/* -------------------------------------------------------------------------- */
+/*                                   Resume                                   */
+/* -------------------------------------------------------------------------- */
+
+export const RESUME_SECTIONS = [
+	"experience",
+	"education",
+	"skills",
+	"languages",
+	"links",
+] as const;
+
+export const resumeSectionSchema = z.enum(RESUME_SECTIONS);
+
+export type ResumeSection = z.infer<typeof resumeSectionSchema>;
+
+export const profileSchema = z.object({
+	firstName: z.string().default(""),
+	lastName: z.string().default(""),
+	headline: z.string().default(""),
+	email: z.string().default(""),
+	phone: z.string().default(""),
+	location: z.string().default(""),
+	website: z.string().default(""),
+	summary: z.string().default(""),
+});
+
+/** An absent object still has to come back fully populated. */
+const emptyObject = {} as never;
+
+export const experienceSchema = z.object({
+	id: z.string(),
+	role: z.string().default(""),
+	company: z.string().default(""),
+	location: z.string().default(""),
+	startDate: z.string().default(""),
+	endDate: z.string().default(""),
+	current: z.boolean().default(false),
+	bullets: z.array(z.string()).default([]),
+});
+
+export const educationSchema = z.object({
+	id: z.string(),
+	degree: z.string().default(""),
+	school: z.string().default(""),
+	location: z.string().default(""),
+	startDate: z.string().default(""),
+	endDate: z.string().default(""),
+	current: z.boolean().default(false),
+	description: z.string().default(""),
+});
+
+export const skillGroupSchema = z.object({
+	id: z.string(),
+	name: z.string().default(""),
+	items: z.array(z.string()).default([]),
+});
+
+export const languageSchema = z.object({
+	id: z.string(),
+	name: z.string().default(""),
+	level: z.string().default(""),
+});
+
+export const linkSchema = z.object({
+	id: z.string(),
+	label: z.string().default(""),
+	url: z.string().default(""),
+});
+
+export const resumeContentSchema = z.object({
+	profile: profileSchema.prefault(emptyObject),
+	experience: z.array(experienceSchema).default([]),
+	education: z.array(educationSchema).default([]),
+	skills: z.array(skillGroupSchema).default([]),
+	languages: z.array(languageSchema).default([]),
+	links: z.array(linkSchema).default([]),
+	sectionOrder: z.array(resumeSectionSchema).default([...RESUME_SECTIONS]),
+});
+
+export type Profile = z.infer<typeof profileSchema>;
+export type Experience = z.infer<typeof experienceSchema>;
+export type Education = z.infer<typeof educationSchema>;
+export type SkillGroup = z.infer<typeof skillGroupSchema>;
+export type Language = z.infer<typeof languageSchema>;
+export type Link = z.infer<typeof linkSchema>;
+export type ResumeContent = z.infer<typeof resumeContentSchema>;
+
+/* -------------------------------------------------------------------------- */
+/*                                Cover letter                                */
+/* -------------------------------------------------------------------------- */
+
+export const coverLetterContentSchema = z.object({
+	sender: z
+		.object({
+			fullName: z.string().default(""),
+			headline: z.string().default(""),
+			email: z.string().default(""),
+			phone: z.string().default(""),
+			location: z.string().default(""),
+		})
+		.prefault(emptyObject),
+	recipient: z
+		.object({
+			name: z.string().default(""),
+			company: z.string().default(""),
+			address: z.string().default(""),
+		})
+		.prefault(emptyObject),
+	date: z.string().default(""),
+	subject: z.string().default(""),
+	greeting: z.string().default("Dear Hiring Manager,"),
+	paragraphs: z.array(z.string()).default([]),
+	closing: z.string().default("Kind regards,"),
+	signature: z.string().default(""),
+});
+
+export type CoverLetterContent = z.infer<typeof coverLetterContentSchema>;
+
+/* -------------------------------------------------------------------------- */
+/*                                  Document                                  */
+/* -------------------------------------------------------------------------- */
+
+export type DocumentContent = ResumeContent | CoverLetterContent;
+
+/** Parses stored JSON against the schema for `kind`, filling in any gaps. */
+export const parseContent = (kind: DocumentKind, content: unknown) =>
+	kind === "resume"
+		? resumeContentSchema.parse(content ?? {})
+		: coverLetterContentSchema.parse(content ?? {});
+
+export const isResume = (
+	kind: DocumentKind,
+	content: DocumentContent,
+): content is ResumeContent => kind === "resume";
+
+/* -------------------------------------------------------------------------- */
+/*                                  Factories                                 */
+/* -------------------------------------------------------------------------- */
+
+export const emptyExperience = (): Experience => ({
+	id: newId(),
+	role: "",
+	company: "",
+	location: "",
+	startDate: "",
+	endDate: "",
+	current: false,
+	bullets: [""],
+});
+
+export const emptyEducation = (): Education => ({
+	id: newId(),
+	degree: "",
+	school: "",
+	location: "",
+	startDate: "",
+	endDate: "",
+	current: false,
+	description: "",
+});
+
+export const emptySkillGroup = (): SkillGroup => ({
+	id: newId(),
+	name: "",
+	items: [],
+});
+
+export const emptyLanguage = (): Language => ({
+	id: newId(),
+	name: "",
+	level: "",
+});
+
+export const emptyLink = (): Link => ({ id: newId(), label: "", url: "" });
+
+export const emptyResume = (): ResumeContent => resumeContentSchema.parse({});
+
+export const emptyCoverLetter = (): CoverLetterContent =>
+	coverLetterContentSchema.parse({ paragraphs: ["", "", ""] });
+
+export const emptyContent = (kind: DocumentKind): DocumentContent =>
+	kind === "resume" ? emptyResume() : emptyCoverLetter();
+
+export const SECTION_LABELS: Record<ResumeSection, string> = {
+	experience: "Experience",
+	education: "Education",
+	skills: "Skills",
+	languages: "Languages",
+	links: "Links",
+};
