@@ -2,12 +2,14 @@
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
+import { AccentPicker } from "~/components/editor/accent-picker";
 import { AiButton } from "~/components/editor/ai-button";
 import {
 	MonthField,
 	TextAreaField,
 	TextField,
 } from "~/components/editor/field";
+import { PhotoPicker } from "~/components/editor/photo-picker";
 import { SortableList, SortableRow } from "~/components/editor/sortable-list";
 import { Button } from "~/components/ui/button";
 import {
@@ -26,6 +28,7 @@ import {
 	emptyExperience,
 	emptyLanguage,
 	emptyLink,
+	emptyReference,
 	emptySkillGroup,
 	type ResumeSection,
 	SECTION_LABELS,
@@ -472,15 +475,113 @@ export const ResumeEditor = () => {
 				</SortableList>
 			</SectionCard>
 		),
+
+		references: (
+			<SectionCard
+				section="references"
+				onAdd={() => addItem("references", emptyReference())}
+				onMove={moveSection}
+			>
+				<div className="flex items-center gap-2">
+					<Switch
+						id="references-on-request"
+						checked={content.referencesOnRequest}
+						onCheckedChange={(referencesOnRequest) =>
+							patch({ referencesOnRequest })
+						}
+					/>
+					<Label htmlFor="references-on-request">
+						Just print "References available on request"
+					</Label>
+				</div>
+
+				{!content.referencesOnRequest && (
+					<SortableList
+						items={content.references}
+						onMove={(from, to) => moveItem("references", from, to)}
+					>
+						{(reference) => (
+							<EntryCard
+								key={reference.id}
+								id={reference.id}
+								onRemove={() => removeItem("references", reference.id)}
+							>
+								<div className="grid gap-3 sm:grid-cols-2">
+									<TextField
+										label="Name"
+										value={reference.name}
+										onChange={(event) =>
+											updateItem("references", reference.id, {
+												name: event.target.value,
+											})
+										}
+									/>
+									<TextField
+										label="Role"
+										placeholder="Engineering Manager"
+										value={reference.role}
+										onChange={(event) =>
+											updateItem("references", reference.id, {
+												role: event.target.value,
+											})
+										}
+									/>
+									<TextField
+										label="Company"
+										value={reference.company}
+										onChange={(event) =>
+											updateItem("references", reference.id, {
+												company: event.target.value,
+											})
+										}
+									/>
+									<TextField
+										label="Email"
+										type="email"
+										value={reference.email}
+										onChange={(event) =>
+											updateItem("references", reference.id, {
+												email: event.target.value,
+											})
+										}
+									/>
+									<TextField
+										label="Phone"
+										value={reference.phone}
+										onChange={(event) =>
+											updateItem("references", reference.id, {
+												phone: event.target.value,
+											})
+										}
+									/>
+								</div>
+							</EntryCard>
+						)}
+					</SortableList>
+				)}
+			</SectionCard>
+		),
 	};
 
 	return (
 		<div className="grid gap-4">
+			<AccentPicker
+				value={content.accent}
+				onChange={(accent) => patch({ accent })}
+			/>
+
 			<Card>
 				<CardHeader>
 					<CardTitle className="text-base">Profile</CardTitle>
 				</CardHeader>
 				<CardContent className="grid gap-3">
+					<PhotoPicker
+						url={profile.photoUrl}
+						onChange={(photoUrl) =>
+							patch({ profile: { ...profile, photoUrl } })
+						}
+					/>
+
 					<div className="grid gap-3 sm:grid-cols-2">
 						<TextField
 							label="First name"

@@ -1,3 +1,5 @@
+export const PHOTOS_QUERY_KEY = "photos";
+
 /** Debounce before an edit is persisted, in ms. */
 export const AUTOSAVE_DELAY = 800;
 

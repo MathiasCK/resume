@@ -37,7 +37,13 @@ const useTypedContent = <T extends DocumentContent>() => {
 /*                                   Resume                                   */
 /* -------------------------------------------------------------------------- */
 
-type ListKey = "experience" | "education" | "skills" | "languages" | "links";
+type ListKey =
+	| "experience"
+	| "education"
+	| "skills"
+	| "languages"
+	| "links"
+	| "references";
 
 type ItemOf<K extends ListKey> = ResumeContent[K][number];
 

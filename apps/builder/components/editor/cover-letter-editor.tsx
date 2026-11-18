@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { AccentPicker } from "~/components/editor/accent-picker";
 import { AiButton } from "~/components/editor/ai-button";
 import { CoverLetterGenerator } from "~/components/editor/cover-letter-generator";
 import { TextField } from "~/components/editor/field";
@@ -31,6 +32,11 @@ export const CoverLetterEditor = ({
 
 	return (
 		<div className="grid gap-4">
+			<AccentPicker
+				value={content.accent}
+				onChange={(accent) => patch({ accent })}
+			/>
+
 			<Card>
 				<CardHeader>
 					<CardTitle className="text-base">You</CardTitle>

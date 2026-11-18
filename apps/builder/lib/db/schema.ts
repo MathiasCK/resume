@@ -85,3 +85,21 @@ export const document = pgTable(
 	},
 	(t) => [index("document_user_idx").on(t.userId, t.updatedAt)],
 );
+
+/**
+ * The photo library. Uploads accumulate here and a document references one by
+ * URL, so the same headshot can be reused across CVs — or a different one
+ * picked per application.
+ */
+export const photo = pgTable(
+	"photo",
+	{
+		id: uuid("id").primaryKey().defaultRandom(),
+		userId: text("userId")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		url: text("url").notNull(),
+		createdAt: timestamp("createdAt").notNull().defaultNow(),
+	},
+	(t) => [index("photo_user_idx").on(t.userId, t.createdAt)],
+);

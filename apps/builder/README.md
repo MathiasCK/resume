@@ -5,7 +5,9 @@ A self-hosted CV and cover letter builder — the thing you stop paying resume.i
 ## ✨ What's in it
 
 - **Live PDF preview** — the preview pane *is* the PDF. One [@react-pdf/renderer](https://react-pdf.org) render is shown in an iframe and handed to the browser on download, so what you see can't drift from what you send. Real vector text, selectable and ATS-readable, A4, Inter embedded from `public/fonts` (no CDN fetch mid-render).
-- **Structured editor** — profile, experience, education, skills, languages and links, each entry drag-sortable ([dnd-kit](https://dndkit.com)) and whole sections reorderable. Everything autosaves ~800 ms after you stop typing.
+- **Structured editor** — profile, experience, education, skills, languages, links and references, each entry drag-sortable ([dnd-kit](https://dndkit.com)) and whole sections reorderable. References can collapse to a plain "References available on request." Everything autosaves ~800 ms after you stop typing.
+- **Photo library** — upload headshots once to [Vercel Blob](https://vercel.com/docs/vercel-blob) and pick one per CV, so a different photo (or none) can go out with each application. Deleting a photo also unsets it on any document still using it, so no CV is left pointing at a dead URL.
+- **Matching accents** — six muted accent colours drive the section headings, hairlines, bullets and the photo ring on the CV, and the header rule, headline and subject line on the cover letter. Body text stays near-black, so the page still reads as a professional document and prints fine in greyscale.
 - **AI writing help** ([Vercel AI SDK](https://ai-sdk.dev) via [AI Gateway](https://vercel.com/docs/ai-gateway)) — rewrite a bullet, tighten a summary, polish a paragraph; or paste a job ad and draft a whole cover letter grounded in one of your own CVs. The draft lands in an editable box, never straight into the document, and every prompt forbids inventing employers, dates or metrics.
 - **Many documents** — duplicate a CV to tailor it per application; CVs and cover letters live side by side.
 - **Invite-only** — no public sign-up. Accounts are seeded from the CLI.
@@ -17,6 +19,7 @@ apps/builder/
 ├── app/
 │   ├── api/
 │   │   ├── ai/               # 🤖 rewrite (one-shot) + cover-letter (streamed)
+│   │   ├── photo/            # 🖼️  multipart upload → Vercel Blob
 │   │   ├── auth/[...all]/    # 🔑 Better Auth
 │   │   └── srpc/[[...srpc]]/ # 🔌 srpc over HTTP
 │   ├── editor/[id]/          # ✏️  the editor route
@@ -37,6 +40,7 @@ apps/builder/
 ├── hooks/                    # TanStack mutations, editor atoms, AI calls
 ├── lib/
 │   ├── db/                   # 🗄️  Drizzle schema + Neon client
+│   ├── accents.ts            # 🎨 the six accent palettes
 │   ├── ai.ts                 # model id + prompts (server-only)
 │   ├── auth.ts               # Better Auth
 │   ├── env.ts                # ✅ env validation
@@ -111,6 +115,7 @@ Validated with `@t3-oss/env-core` + zod — the schema is the source of truth, s
 | `BETTER_AUTH_URL` | **Optional.** Overrides the origin Better Auth signs cookies for. Only needed locally — set it to `https://localhost:3000`, because the dev server runs with `--experimental-https` and the origin has to match exactly. |
 | `AI_GATEWAY_API_KEY` | **Optional.** Not needed on Vercel, or locally after `vercel env pull` — the `VERCEL_OIDC_TOKEN` authenticates to the gateway instead. |
 | `AI_GATEWAY_MODEL` | **Optional.** Defaults to `anthropic/claude-sonnet-5.5` — any id from [`/v1/models`](https://ai-gateway.vercel.sh/v1/models). |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for the photo library. Injected automatically once a Blob store is linked to the project. |
 
 Without gateway credentials the app still runs; the AI buttons return a clear "not configured" error.
 
@@ -134,6 +139,7 @@ cd apps/builder
 
 vercel link --project resume                 # create / link the Vercel project
 vercel integration add neon --name resume-db # provision Postgres, inject DATABASE_URL
+vercel blob create-store resume-photos --access public --yes  # photo storage
 vercel env pull                              # write the development vars into .env.local
 
 openssl rand -base64 32 | vercel env add BETTER_AUTH_SECRET production
@@ -159,6 +165,12 @@ Pages are server components that call the in-process RPC caller and pass plain d
 `import { rpc } from "#rpc"` resolves through the `imports` map in `package.json`: the `react-server` condition gets [`data/rpc.server.ts`](data/rpc.server.ts) (in-process, no HTTP hop), everything else gets [`data/rpc.client.ts`](data/rpc.client.ts) (HTTP to `/api/srpc`, `seroval` transformer). Types are identical on both sides.
 
 Both callers build their context from a real Better Auth session, and every procedure starts with `requireUser(ctx)`, which returns the user id each query is then scoped by. There is no `internal: true` escape hatch — `/api/srpc` is reachable by anyone, so the procedures authenticate themselves. The route handlers under `/api/ai` aren't behind srpc at all and check `auth.api.getSession` by hand.
+
+### Photos live outside the document
+
+A photo is a row in a `photo` table plus a public blob; the document stores only the chosen URL in `profile.photoUrl`. That keeps the autosave payload small — a base64 image in the JSONB body would travel on every keystroke — and lets one upload be reused across CVs. Uploads go through [`app/api/photo`](app/api/photo/route.ts) (session-gated, 4 MB cap to stay under the Function body limit, namespaced `photos/<userId>/` so one account can't touch another's), while listing and deletion are srpc procedures. Deletion unsets the URL on any document referencing it in the same transaction-ish pass, then removes the blob.
+
+The store is **public**: blob URLs are unguessable but not access-controlled, which is the same exposure as the photo on a CV you email out. A private store would mean presigning a URL on every preview render.
 
 ### Editing: one atom, two readers
 

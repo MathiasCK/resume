@@ -1,9 +1,15 @@
 import { z } from "zod";
+import { ACCENT_IDS } from "~/lib/accents";
 import { newId } from "~/lib/utils";
 
 export const DOCUMENT_KINDS = ["resume", "cover-letter"] as const;
 
 export const documentKindSchema = z.enum(DOCUMENT_KINDS);
+
+/** Shared by both templates, so a CV and its cover letter can match. */
+export const accentSchema = z
+	.enum(ACCENT_IDS as [string, ...string[]])
+	.default("slate");
 
 export type DocumentKind = z.infer<typeof documentKindSchema>;
 
@@ -17,6 +23,7 @@ export const RESUME_SECTIONS = [
 	"skills",
 	"languages",
 	"links",
+	"references",
 ] as const;
 
 export const resumeSectionSchema = z.enum(RESUME_SECTIONS);
@@ -32,6 +39,7 @@ export const profileSchema = z.object({
 	location: z.string().default(""),
 	website: z.string().default(""),
 	summary: z.string().default(""),
+	photoUrl: z.string().default(""),
 });
 
 /** An absent object still has to come back fully populated. */
@@ -77,6 +85,15 @@ export const linkSchema = z.object({
 	url: z.string().default(""),
 });
 
+export const referenceSchema = z.object({
+	id: z.string(),
+	name: z.string().default(""),
+	role: z.string().default(""),
+	company: z.string().default(""),
+	email: z.string().default(""),
+	phone: z.string().default(""),
+});
+
 export const resumeContentSchema = z.object({
 	profile: profileSchema.prefault(emptyObject),
 	experience: z.array(experienceSchema).default([]),
@@ -84,6 +101,10 @@ export const resumeContentSchema = z.object({
 	skills: z.array(skillGroupSchema).default([]),
 	languages: z.array(languageSchema).default([]),
 	links: z.array(linkSchema).default([]),
+	accent: accentSchema,
+	references: z.array(referenceSchema).default([]),
+	/** Renders "References available on request" instead of the entries. */
+	referencesOnRequest: z.boolean().default(false),
 	sectionOrder: z.array(resumeSectionSchema).default([...RESUME_SECTIONS]),
 });
 
@@ -93,6 +114,7 @@ export type Education = z.infer<typeof educationSchema>;
 export type SkillGroup = z.infer<typeof skillGroupSchema>;
 export type Language = z.infer<typeof languageSchema>;
 export type Link = z.infer<typeof linkSchema>;
+export type Reference = z.infer<typeof referenceSchema>;
 export type ResumeContent = z.infer<typeof resumeContentSchema>;
 
 /* -------------------------------------------------------------------------- */
@@ -120,6 +142,7 @@ export const coverLetterContentSchema = z.object({
 	subject: z.string().default(""),
 	greeting: z.string().default("Dear Hiring Manager,"),
 	paragraphs: z.array(z.string()).default([]),
+	accent: accentSchema,
 	closing: z.string().default("Kind regards,"),
 	signature: z.string().default(""),
 });
@@ -183,6 +206,15 @@ export const emptyLanguage = (): Language => ({
 
 export const emptyLink = (): Link => ({ id: newId(), label: "", url: "" });
 
+export const emptyReference = (): Reference => ({
+	id: newId(),
+	name: "",
+	role: "",
+	company: "",
+	email: "",
+	phone: "",
+});
+
 export const emptyResume = (): ResumeContent => resumeContentSchema.parse({});
 
 export const emptyCoverLetter = (): CoverLetterContent =>
@@ -197,4 +229,5 @@ export const SECTION_LABELS: Record<ResumeSection, string> = {
 	skills: "Skills",
 	languages: "Languages",
 	links: "Links",
+	references: "References",
 };
