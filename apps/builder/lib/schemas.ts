@@ -105,7 +105,23 @@ export const resumeContentSchema = z.object({
 	references: z.array(referenceSchema).default([]),
 	/** Renders "References available on request" instead of the entries. */
 	referencesOnRequest: z.boolean().default(false),
-	sectionOrder: z.array(resumeSectionSchema).default([...RESUME_SECTIONS]),
+	/**
+	 * Reconciled on every parse rather than trusted as stored: a document
+	 * written before a section existed still has the old order, and `.default()`
+	 * only fires when the key is missing entirely. Unknown ids (a section that
+	 * was removed) are dropped, missing ones are appended.
+	 */
+	sectionOrder: z
+		.array(z.string())
+		.default([])
+		.transform((order) => {
+			const known = order.filter((id): id is ResumeSection =>
+				RESUME_SECTIONS.includes(id as ResumeSection),
+			);
+			const seen = new Set(known);
+
+			return [...known, ...RESUME_SECTIONS.filter((id) => !seen.has(id))];
+		}),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
