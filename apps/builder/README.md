@@ -102,17 +102,45 @@ bun run create-user <email> <password> ["Full Name"]   # create one, or reset it
 
 ## 🔐 Environment ([`lib/env.ts`](lib/env.ts))
 
-Validated with `@t3-oss/env-core` + zod — the schema is the source of truth, so there is no `.env.example`. Put these in `apps/builder/.env.local`:
+Validated with `@t3-oss/env-core` + zod — the schema is the source of truth, so there is no `.env.example`.
 
 | | |
 | --- | --- |
-| `DATABASE_URL` | Neon Postgres connection string |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | app base URL — defaults to `http://localhost:3000`, set it to `https://localhost:3000` locally (the dev server runs with `--experimental-https`) and to the deploy URL on Vercel |
-| `AI_GATEWAY_API_KEY` | only needed off-Vercel; on Vercel the OIDC token covers it |
-| `AI_GATEWAY_MODEL` | optional override, defaults to `anthropic/claude-sonnet-5.5` — any id from [`/v1/models`](https://ai-gateway.vercel.sh/v1/models) |
+| `DATABASE_URL` | Neon Postgres connection string. Provisioned through the Vercel Marketplace (below), which also sets it on the project for all three environments. |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`. Required. |
+| `BETTER_AUTH_URL` | **Optional.** Overrides the origin Better Auth signs cookies for. Only needed locally — set it to `https://localhost:3000`, because the dev server runs with `--experimental-https` and the origin has to match exactly. |
+| `AI_GATEWAY_API_KEY` | **Optional.** Not needed on Vercel, or locally after `vercel env pull` — the `VERCEL_OIDC_TOKEN` authenticates to the gateway instead. |
+| `AI_GATEWAY_MODEL` | **Optional.** Defaults to `anthropic/claude-sonnet-5.5` — any id from [`/v1/models`](https://ai-gateway.vercel.sh/v1/models). |
 
-Without a gateway key the app runs fine; the AI buttons just return a clear "not configured" error.
+Without gateway credentials the app still runs; the AI buttons return a clear "not configured" error.
+
+### Why `BETTER_AUTH_URL` is derived, not hardcoded
+
+Better Auth needs the origin the browser is actually on. That is three different values — `localhost`, a one-off preview hostname, and the production domain — so [`lib/env.ts`](lib/env.ts) derives it:
+
+| Where | Origin used |
+| --- | --- |
+| `BETTER_AUTH_URL` set | that value, always |
+| Vercel production | `https://$VERCEL_PROJECT_PRODUCTION_URL` — follows a custom domain once one is attached |
+| Vercel preview | `https://$VERCEL_URL` — each deployment's own hostname, so previews can sign in |
+| anywhere else | `http://localhost:3000` |
+
+So on Vercel you set **only** `BETTER_AUTH_SECRET`; pinning `BETTER_AUTH_URL` there would break every preview deployment.
+
+### Provisioning
+
+```bash
+cd apps/builder
+
+vercel link --project resume                 # create / link the Vercel project
+vercel integration add neon --name resume-db # provision Postgres, inject DATABASE_URL
+vercel env pull                              # write the development vars into .env.local
+
+openssl rand -base64 32 | vercel env add BETTER_AUTH_SECRET production
+openssl rand -base64 32 | vercel env add BETTER_AUTH_SECRET preview
+```
+
+`vercel env pull` **overwrites** `.env.local`, keeping only keys that don't exist in Vercel — so re-add `BETTER_AUTH_URL` afterwards if you lose it. The pulled `VERCEL_OIDC_TOKEN` expires after about 12 hours; re-run `vercel env pull` when the AI features start returning auth errors.
 
 ## 🧭 Architecture
 
