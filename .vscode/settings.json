@@ -1,0 +1,56 @@
+{
+	"editor.formatOnSave": true,
+	"editor.codeActionsOnSave": {
+		"source.addMissingImports.ts": "explicit",
+		"source.removeUnusedImports": "explicit",
+		"source.fixAll.biome": "explicit"
+	},
+	"[liquid]": {
+		"editor.defaultFormatter": "Shopify.theme-check-vscode",
+		"editor.formatOnSave": true
+	},
+	"[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[json]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[css]": { "editor.defaultFormatter": "biomejs.biome" },
+	"cssPeek.peekFromLanguages": [
+		"html",
+		"django-html",
+		"laravel-blade",
+		"razor",
+		"vue",
+		"blade",
+		"pug",
+		"jade",
+		"handlebars",
+		"php",
+		"twig",
+		"md",
+		"nunjucks",
+		"javascript",
+		"javascriptreact",
+		"erb",
+		"typescript",
+		"typescriptreact",
+		"HTML (Eex)",
+		"html-eex",
+		"ejs",
+		"hbs",
+		"svelte",
+		"liquid"
+	],
+	"cssPeek.peekToExclude": [
+		"**/node_modules/**",
+		"**/bower_components/**",
+		"**/.git/**",
+		"**/dist/**",
+		"**/build/**",
+		"**/.next/**",
+		"**/out/**",
+		"**/coverage/**",
+		"**/apps/theme/assets/**"
+	]
+}

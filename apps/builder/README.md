@@ -1,0 +1,145 @@
+# 📄 @resume/builder
+
+A self-hosted CV and cover letter builder — the thing you stop paying resume.io for. Fill in a structured editor, watch the PDF rebuild as you type, download it. One CV template, one cover letter template, no template carousel.
+
+## ✨ What's in it
+
+- **Live PDF preview** — the preview pane *is* the PDF. One [@react-pdf/renderer](https://react-pdf.org) render is shown in an iframe and handed to the browser on download, so what you see can't drift from what you send. Real vector text, selectable and ATS-readable, A4, Inter embedded from `public/fonts` (no CDN fetch mid-render).
+- **Structured editor** — profile, experience, education, skills, languages and links, each entry drag-sortable ([dnd-kit](https://dndkit.com)) and whole sections reorderable. Everything autosaves ~800 ms after you stop typing.
+- **AI writing help** ([Vercel AI SDK](https://ai-sdk.dev) via [AI Gateway](https://vercel.com/docs/ai-gateway)) — rewrite a bullet, tighten a summary, polish a paragraph; or paste a job ad and draft a whole cover letter grounded in one of your own CVs. The draft lands in an editable box, never straight into the document, and every prompt forbids inventing employers, dates or metrics.
+- **Many documents** — duplicate a CV to tailor it per application; CVs and cover letters live side by side.
+- **Invite-only** — no public sign-up. Accounts are seeded from the CLI.
+
+## 📁 Structure
+
+```
+apps/builder/
+├── app/
+│   ├── api/
+│   │   ├── ai/               # 🤖 rewrite (one-shot) + cover-letter (streamed)
+│   │   ├── auth/[...all]/    # 🔑 Better Auth
+│   │   └── srpc/[[...srpc]]/ # 🔌 srpc over HTTP
+│   ├── editor/[id]/          # ✏️  the editor route
+│   ├── sign-in/
+│   ├── layout.tsx            # fonts, providers, toaster
+│   ├── providers.tsx         # QueryClient → next-themes → Jotai
+│   └── globals.css           # 🎨 Tailwind v4 + shadcn tokens
+├── components/
+│   ├── editor/               # the form side: sections, fields, AI buttons, dnd
+│   ├── pdf/                  # 📄 the two templates + the preview panel
+│   ├── pages/                # one component per route (page.tsx is a re-export)
+│   └── ui/                   # shadcn/ui
+├── data/
+│   ├── routes/               # srpc routers
+│   ├── rpc.client.ts         # HTTP caller (client components)
+│   ├── rpc.server.ts         # in-process caller (server components)
+│   └── srpc.ts               # context + requireUser
+├── hooks/                    # TanStack mutations, editor atoms, AI calls
+├── lib/
+│   ├── db/                   # 🗄️  Drizzle schema + Neon client
+│   ├── ai.ts                 # model id + prompts (server-only)
+│   ├── auth.ts               # Better Auth
+│   ├── env.ts                # ✅ env validation
+│   └── schemas.ts            # 🧬 the document model (zod) — the source of truth
+├── public/fonts/             # Inter, embedded into every PDF
+├── scripts/create-user.ts    # seed an account
+├── drizzle.config.ts
+└── proxy.ts                  # 🔒 cookie-level auth gate
+```
+
+Shared helpers live outside the app in [`packages/utils`](../../packages/utils) (`@resume/utils`).
+
+## 🚀 Technology stack
+
+- **Runtime / package manager**: [Bun](https://bun.sh) ⚡
+- **Framework**: Next.js 16 (App Router, Cache Components) · React 19 · TypeScript
+- **UI**: [Tailwind CSS v4](https://tailwindcss.com) (CSS-first config) + [shadcn/ui](https://ui.shadcn.com) · [dnd-kit](https://dndkit.com) · [sonner](https://sonner.emilkowal.ski)
+- **State / data**: [TanStack Query](https://tanstack.com/query) (mutations) · [Jotai](https://jotai.org) (the live document) · [srpc](https://jsr.io/@srpc/core) type-safe RPC
+- **Storage / auth**: [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
+- **PDF**: [@react-pdf/renderer](https://react-pdf.org)
+- **AI**: [Vercel AI SDK](https://ai-sdk.dev) 7 through the [AI Gateway](https://vercel.com/docs/ai-gateway)
+- **Tooling**: [Biome](https://biomejs.dev) (tabs, double quotes)
+
+## 📋 Getting started
+
+Install from the repo root (Bun links every workspace into one hoisted `node_modules`):
+
+```bash
+bun install
+```
+
+Create `apps/builder/.env.local` (see below), then:
+
+```bash
+cd apps/builder
+
+bun run db:push                                        # create the tables in Neon
+bun run create-user you@example.com <password> "Your Name"
+bun run dev                                            # https://localhost:3000
+```
+
+Or start it from the root with `bun run builder`.
+
+Sign in at `/sign-in` and hit **New CV**.
+
+## 🧰 Commands
+
+```bash
+cd apps/builder
+
+bun run dev          # dev server
+bun run build        # production build
+bun run start        # serve the build
+bun run typecheck    # tsc --noEmit
+
+bun run db:push      # push the Drizzle schema to Neon
+bun run db:generate  # generate a SQL migration
+bun run db:migrate   # apply migrations
+bun run db:studio    # Drizzle Studio
+
+bun run create-user <email> <password> ["Full Name"]   # create one, or reset its password
+```
+
+## 🔐 Environment ([`lib/env.ts`](lib/env.ts))
+
+Validated with `@t3-oss/env-core` + zod — the schema is the source of truth, so there is no `.env.example`. Put these in `apps/builder/.env.local`:
+
+| | |
+| --- | --- |
+| `DATABASE_URL` | Neon Postgres connection string |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | app base URL — defaults to `http://localhost:3000`, set it to `https://localhost:3000` locally (the dev server runs with `--experimental-https`) and to the deploy URL on Vercel |
+| `AI_GATEWAY_API_KEY` | only needed off-Vercel; on Vercel the OIDC token covers it |
+| `AI_GATEWAY_MODEL` | optional override, defaults to `anthropic/claude-sonnet-5.5` — any id from [`/v1/models`](https://ai-gateway.vercel.sh/v1/models) |
+
+Without a gateway key the app runs fine; the AI buttons just return a clear "not configured" error.
+
+## 🧭 Architecture
+
+### The document model is one zod schema
+
+[`lib/schemas.ts`](lib/schemas.ts) defines the CV and cover letter shapes, their defaults and their factories. The database stores a document as `kind` + a single `jsonb` body ([`lib/db/schema.ts`](lib/db/schema.ts)), re-parsed against that schema on every read *and* every write — so a stale client can't persist a shape the templates don't understand, and adding a field to a template never needs a migration.
+
+> Nested objects use zod 4's `.prefault({})`, not `.default({})`: `default` short-circuits parsing and would hand back a literal `{}`, leaving `profile.firstName` undefined.
+
+### Server components fetch, client leaves interact
+
+Pages are server components that call the in-process RPC caller and pass plain data down; `"use client"` sits on the leaves that genuinely need hooks (the editor shell, dropdowns, forms, the preview). Each page component follows the `Unsuspended*` convention — the exported component wraps the real one in `<Suspense>` with a matching `*Skeleton`, which is what `cacheComponents` wants for anything that reads a session. Route files are one-line re-exports: `export { DocumentsPage as default } from "~/components/pages/documents-page"`.
+
+### srpc, and the auth gap closed
+
+`import { rpc } from "#rpc"` resolves through the `imports` map in `package.json`: the `react-server` condition gets [`data/rpc.server.ts`](data/rpc.server.ts) (in-process, no HTTP hop), everything else gets [`data/rpc.client.ts`](data/rpc.client.ts) (HTTP to `/api/srpc`, `seroval` transformer). Types are identical on both sides.
+
+Both callers build their context from a real Better Auth session, and every procedure starts with `requireUser(ctx)`, which returns the user id each query is then scoped by. There is no `internal: true` escape hatch — `/api/srpc` is reachable by anyone, so the procedures authenticate themselves. The route handlers under `/api/ai` aren't behind srpc at all and check `auth.api.getSession` by hand.
+
+### Editing: one atom, two readers
+
+Opening a document seeds a Jotai atom from the server render ([`hooks/useEditor.ts`](hooks/useEditor.ts)). The form writes to it, the PDF preview reads from it, and an effect persists it ~800 ms after the last change, skipping the first write after hydration so merely opening a document never marks it as edited. The preview debounces separately (~400 ms) and keeps the previous render on screen while the next one builds, so the pane never blanks mid-keystroke. Save state (`dirty → saving → saved`) is its own atom, shown in the header.
+
+### PDF
+
+[`components/pdf`](components/pdf) holds the two templates. They render under Node as well as in the browser — the font paths resolve to `public/fonts` either way — so a server-side export or an emailed attachment is a small addition rather than a rewrite. In the app the renderer is loaded with `next/dynamic` + `ssr: false`, because pdfkit and its reconciler are browser-only.
+
+### Deployment
+
+Vercel, with the repo root as the project root and `apps/builder` as the app — `next.config.ts` sets `outputFileTracingRoot` to the workspace root so tracing picks up the hoisted `node_modules`. Set the env vars above (`BETTER_AUTH_URL` → the deploy URL), connect a Neon database, and run `bun run db:push` once against it. The app is `noindex` by default — it's yours, not a product.

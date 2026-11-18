@@ -1,0 +1,43 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"ui": "tui",
+	"globalDependencies": ["tsconfig.base.json"],
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": [".next/**", "!.next/cache/**"]
+		},
+		"@resume/builder#build": {
+			"dependsOn": ["^build"],
+			"outputs": [".next/**", "!.next/cache/**"],
+			"env": [
+				"DATABASE_URL",
+				"BETTER_AUTH_SECRET",
+				"BETTER_AUTH_URL",
+				"AI_GATEWAY_API_KEY",
+				"AI_GATEWAY_MODEL",
+				"VERCEL_OIDC_TOKEN"
+			]
+		},
+		"dev": {
+			"cache": false,
+			"persistent": true
+		},
+		"@resume/builder#dev": {
+			"cache": false,
+			"persistent": true,
+			"env": [
+				"DATABASE_URL",
+				"BETTER_AUTH_SECRET",
+				"BETTER_AUTH_URL",
+				"AI_GATEWAY_API_KEY",
+				"AI_GATEWAY_MODEL",
+				"VERCEL_OIDC_TOKEN"
+			]
+		},
+		"typecheck": {
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!**/*.tsbuildinfo"]
+		}
+	}
+}

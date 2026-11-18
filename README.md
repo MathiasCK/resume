@@ -1,137 +1,108 @@
-# 📄 @resume/builder
+# 📄 Resume
 
-A self-hosted CV and cover letter builder — the thing you stop paying resume.io for. Fill in a structured editor, watch the PDF rebuild as you type, download it. One CV template, one cover letter template, no template carousel.
+Monorepo for a self-hosted CV and cover letter toolkit — the thing you stop paying resume.io for. Fill in a structured editor, watch the PDF rebuild as you type, download it.
 
-## ✨ What's in it
+## 📖 Overview
 
-- **Live PDF preview** — the preview pane *is* the PDF. One [@react-pdf/renderer](https://react-pdf.org) render is shown in an iframe and handed to the browser on download, so what you see can't drift from what you send. Real vector text, selectable and ATS-readable, A4, Inter embedded from `public/fonts` (no CDN fetch mid-render).
-- **Structured editor** — profile, experience, education, skills, languages and links, each entry drag-sortable ([dnd-kit](https://dndkit.com)) and whole sections reorderable. Everything autosaves ~800 ms after you stop typing.
-- **AI writing help** ([Vercel AI SDK](https://ai-sdk.dev) via [AI Gateway](https://vercel.com/docs/ai-gateway)) — rewrite a bullet, tighten a summary, polish a paragraph; or paste a job ad and draft a whole cover letter grounded in one of your own CVs. The draft lands in an editable box, never straight into the document, and every prompt forbids inventing employers, dates or metrics.
-- **Many documents** — duplicate a CV to tailor it per application; CVs and cover letters live side by side.
-- **Invite-only** — no public sign-up. Accounts are seeded from the CLI.
+A [Turborepo](https://turbo.build/repo) monorepo on [Bun](https://bun.sh) workspaces. Apps live in `apps/`, shared packages in `packages/`, and tasks run through Turbo from the repo root:
 
-## 📁 Structure
+| App | What it is |
+| --- | --- |
+| [`apps/builder`](apps/builder) | `@resume/builder` — the Next.js builder: structured CV + cover letter editor, live PDF preview that *is* the downloaded file, AI writing help, many saved documents, invite-only auth on Neon. |
+
+| Package | What it is |
+| --- | --- |
+| [`packages/utils`](packages/utils) | `@resume/utils` — shared helpers (`tryCatch`), consumed straight from source. |
+
+## 📁 Project structure
 
 ```
 resume/
-├── app/
-│   ├── api/
-│   │   ├── ai/               # 🤖 rewrite (one-shot) + cover-letter (streamed)
-│   │   ├── auth/[...all]/    # 🔑 Better Auth
-│   │   └── srpc/[[...srpc]]/ # 🔌 srpc over HTTP
-│   ├── editor/[id]/          # ✏️  the editor route
-│   ├── sign-in/
-│   ├── layout.tsx            # fonts, providers, toaster
-│   ├── providers.tsx         # QueryClient → next-themes → Jotai
-│   └── globals.css           # 🎨 Tailwind v4 + shadcn tokens
-├── components/
-│   ├── editor/               # the form side: sections, fields, AI buttons, dnd
-│   ├── pdf/                  # 📄 the two templates + the preview panel
-│   ├── pages/                # one component per route (page.tsx is a re-export)
-│   └── ui/                   # shadcn/ui
-├── data/
-│   ├── routes/               # srpc routers
-│   ├── rpc.client.ts         # HTTP caller (client components)
-│   ├── rpc.server.ts         # in-process caller (server components)
-│   └── srpc.ts               # context + requireUser
-├── hooks/                    # TanStack mutations, editor atoms, AI calls
-├── lib/
-│   ├── db/                   # 🗄️  Drizzle schema + Neon client
-│   ├── ai.ts                 # model id + prompts (server-only)
-│   ├── auth.ts               # Better Auth
-│   ├── env.ts                # ✅ env validation
-│   └── schemas.ts            # 🧬 the document model (zod) — the source of truth
-├── public/fonts/             # Inter, embedded into every PDF
-├── scripts/create-user.ts    # seed an account
-├── drizzle.config.ts
-└── proxy.ts                  # 🔒 cookie-level auth gate
+├── apps/
+│   └── builder/              # 📄 @resume/builder — the Next.js app
+│       ├── app/              #    routes: /, /editor/[id], /sign-in, /api/*
+│       ├── components/       #    editor/ · pdf/ · pages/ · ui/ (shadcn)
+│       ├── data/             #    srpc routers + client/server callers
+│       ├── hooks/            #    TanStack mutations, editor atoms, AI calls
+│       ├── lib/              #    db (Drizzle/Neon) · auth · env · schemas · ai
+│       ├── public/fonts/     #    Inter, embedded into every PDF
+│       ├── scripts/          #    create-user
+│       └── …                 #    see apps/builder/README.md
+│
+├── packages/
+│   └── utils/                # 🧰 @resume/utils — tryCatch
+│
+├── package.json              # 🧰 Root workspace + Turbo scripts
+├── turbo.json                # ⚙️  Turborepo task pipeline
+├── tsconfig.base.json        # 🧬 Shared TS config (workspaces extend it)
+├── biome.json                # 🧹 Repo-wide formatter + linter
+├── bunfig.toml               # 📦 @jsr scope (srpc installs from npm.jsr.io)
+└── README.md
 ```
+
+### Shared config
+
+Config common to every workspace lives at the root:
+
+- [`tsconfig.base.json`](tsconfig.base.json) — shared compiler options; each workspace's `tsconfig.json` extends it and adds its own `target`, `lib`, `jsx` and path aliases (the app uses `~/*`).
+- [`biome.json`](biome.json) — repo-wide formatting and linting (tabs, double quotes), respecting `.gitignore`. Biome runs **once from the root** (`bun run lint`) rather than per package, so it picks up the root ignore file instead of walking into `.next`.
+- [`bunfig.toml`](bunfig.toml) — points the `@jsr` scope at `npm.jsr.io`; without it `@srpc/core` won't resolve.
 
 ## 🚀 Technology stack
 
-- **Runtime / package manager**: [Bun](https://bun.sh) ⚡
-- **Framework**: Next.js 16 (App Router, Cache Components) · React 19 · TypeScript
-- **UI**: [Tailwind CSS v4](https://tailwindcss.com) (CSS-first config) + [shadcn/ui](https://ui.shadcn.com) · [dnd-kit](https://dndkit.com) · [sonner](https://sonner.emilkowal.ski)
-- **State / data**: [TanStack Query](https://tanstack.com/query) (mutations) · [Jotai](https://jotai.org) (the live document) · [srpc](https://jsr.io/@srpc/core) type-safe RPC
-- **Storage / auth**: [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
+- **Runtime / package manager**: [Bun](https://bun.sh) ⚡ · [Turborepo](https://turbo.build/repo)
+- **Language**: TypeScript 💙
+- **App**: Next.js 16 (App Router, Cache Components) · React 19 · [Tailwind CSS v4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com) · [TanStack Query](https://tanstack.com/query) · [Jotai](https://jotai.org) · [dnd-kit](https://dndkit.com)
+- **Data / auth**: [srpc](https://jsr.io/@srpc/core) type-safe RPC · [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
 - **PDF**: [@react-pdf/renderer](https://react-pdf.org)
 - **AI**: [Vercel AI SDK](https://ai-sdk.dev) 7 through the [AI Gateway](https://vercel.com/docs/ai-gateway)
 - **Tooling**: [Biome](https://biomejs.dev) (tabs, double quotes)
 
-## 📋 Getting started
+## 📋 Prerequisites
+
+- [Bun](https://bun.sh)
+- A [Neon](https://neon.tech) Postgres database
+- A [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) key for the AI features (optional — the app runs without it)
+
+Install everything from the repo root — Bun links all workspaces into a single hoisted `node_modules`:
 
 ```bash
 bun install
 ```
 
-Create `.env.local` (see below), then:
+Then set up the app's environment and seed an account: see [`apps/builder/README.md`](apps/builder/README.md).
+
+## 🧰 Monorepo (Turborepo)
+
+Tasks run through [Turborepo](https://turbo.build/repo) from the root and fan out to every workspace that defines them:
 
 ```bash
-bun run db:push                                        # create the tables in Neon
-bun run create-user you@example.com <password> "Your Name"
-bun run dev                                            # http://localhost:3000
+bun run dev        # turbo run dev        → every dev server (persistent)
+bun run build      # turbo run build      → every app build
+bun run typecheck  # turbo run typecheck  → type-checks each workspace
+bun run lint       # biome check .        → the whole repo, one pass
+bun run format     # biome check --write .
 ```
 
-Sign in at `/sign-in` and hit **New CV**.
-
-## 🧰 Commands
+Convenience shortcuts and per-app filters:
 
 ```bash
-bun run dev          # dev server
-bun run build        # production build
-bun run start        # serve the build
-bun run typecheck    # tsc --noEmit
-bun run lint         # biome check
-bun run format       # biome check --write
+bun run builder    # the builder dev server only
 
-bun run db:push      # push the Drizzle schema to Neon
-bun run db:generate  # generate a SQL migration
-bun run db:migrate   # apply migrations
-bun run db:studio    # Drizzle Studio
-
-bun run create-user <email> <password> ["Full Name"]   # create one, or reset its password
+bunx turbo run build --filter=@resume/builder
 ```
 
-## 🔐 Environment ([`lib/env.ts`](lib/env.ts))
+The pipeline lives in [`turbo.json`](turbo.json). Each app's build declares the env vars it reads, so Turbo's cache key changes when they do. Turbo's cache (`.turbo`) and `.tsbuildinfo` files are git-ignored.
 
-Validated with `@t3-oss/env-core` + zod — the schema is the source of truth, so there is no `.env.example`. Put these in `.env.local`:
+> `typecheck` depends on `^build` but not on the app's own build. Next generates `LayoutProps` / `PageProps` into `.next/types`, so run `bun run build` (or `bun run dev`) once in a fresh clone before type-checking.
+
+---
+
+## 📚 Per-app docs
+
+Each workspace documents itself. Start there for anything beyond the overview above:
 
 | | |
 | --- | --- |
-| `DATABASE_URL` | Neon Postgres connection string |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | app base URL — defaults to `http://localhost:3000`, set it to the deploy URL on Vercel |
-| `AI_GATEWAY_API_KEY` | only needed off-Vercel; on Vercel the OIDC token covers it |
-| `AI_GATEWAY_MODEL` | optional override, defaults to `anthropic/claude-sonnet-5.5` — any id from [`/v1/models`](https://ai-gateway.vercel.sh/v1/models) |
-
-Without a gateway key the app runs fine; the AI buttons just return a clear "not configured" error.
-
-## 🧭 Architecture
-
-### The document model is one zod schema
-
-[`lib/schemas.ts`](lib/schemas.ts) defines the CV and cover letter shapes, their defaults and their factories. The database stores a document as `kind` + a single `jsonb` body ([`lib/db/schema.ts`](lib/db/schema.ts)), re-parsed against that schema on every read *and* every write — so a stale client can't persist a shape the templates don't understand, and adding a field to a template never needs a migration.
-
-> Nested objects use zod 4's `.prefault({})`, not `.default({})`: `default` short-circuits parsing and would hand back a literal `{}`, leaving `profile.firstName` undefined.
-
-### Server components fetch, client leaves interact
-
-Pages are server components that call the in-process RPC caller and pass plain data down; `"use client"` sits on the leaves that genuinely need hooks (the editor shell, dropdowns, forms, the preview). Each page component follows the `Unsuspended*` convention — the exported component wraps the real one in `<Suspense>` with a matching `*Skeleton`, which is what `cacheComponents` wants for anything that reads a session. Route files are one-line re-exports: `export { DocumentsPage as default } from "~/components/pages/documents-page"`.
-
-### srpc, and the auth gap closed
-
-`import { rpc } from "#rpc"` resolves through the `imports` map in `package.json`: the `react-server` condition gets [`data/rpc.server.ts`](data/rpc.server.ts) (in-process, no HTTP hop), everything else gets [`data/rpc.client.ts`](data/rpc.client.ts) (HTTP to `/api/srpc`, `seroval` transformer). Types are identical on both sides.
-
-Both callers build their context from a real Better Auth session, and every procedure starts with `requireUser(ctx)`, which returns the user id each query is then scoped by. There is no `internal: true` escape hatch — `/api/srpc` is reachable by anyone, so the procedures authenticate themselves. The route handlers under `/api/ai` aren't behind srpc at all and check `auth.api.getSession` by hand.
-
-### Editing: one atom, two readers
-
-Opening a document seeds a Jotai atom from the server render ([`hooks/useEditor.ts`](hooks/useEditor.ts)). The form writes to it, the PDF preview reads from it, and an effect persists it ~800 ms after the last change, skipping the first write after hydration so merely opening a document never marks it as edited. The preview debounces separately (~400 ms) and keeps the previous render on screen while the next one builds, so the pane never blanks mid-keystroke. Save state (`dirty → saving → saved`) is its own atom, shown in the header.
-
-### PDF
-
-[`components/pdf`](components/pdf) holds the two templates. They render under Node as well as in the browser — the font paths resolve to `public/fonts` either way — so a server-side export or an emailed attachment is a small addition rather than a rewrite. In the app the renderer is loaded with `next/dynamic` + `ssr: false`, because pdfkit and its reconciler are browser-only.
-
-### Deployment
-
-Vercel. Set the env vars above (`BETTER_AUTH_URL` → the deploy URL), connect a Neon database, and run `bun run db:push` once against it. The app is `noindex` by default — it's yours, not a product.
+| [`apps/builder/README.md`](apps/builder/README.md) | The document model, the server-component/client-leaf split, the srpc layer, how editing and autosave work, the PDF templates, env vars and deployment. |
+| [`packages/utils/README.md`](packages/utils/README.md) | `tryCatch`. |

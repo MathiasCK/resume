@@ -1,3 +1,4 @@
+import { tryCatch } from "@resume/utils";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { rpc } from "#rpc";
@@ -26,8 +27,8 @@ export const EditorPageSkeleton = () => (
 const UnsuspendedEditorPage = async ({ params }: PageProps<"/editor/[id]">) => {
 	const { id } = await params;
 
-	const [document, documents] = await Promise.all([
-		rpc.documents.get({ id }).catch(() => null),
+	const [[document], documents] = await Promise.all([
+		tryCatch(rpc.documents.get({ id })),
 		rpc.documents.list(),
 	]);
 
