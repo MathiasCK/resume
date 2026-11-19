@@ -1,122 +1,161 @@
 import { type ResumeContent, resumeContentSchema } from "@resume/schemas";
 
 /**
- * Placeholder content, in English. Ids are literals rather than `newId()` so the
- * server and the client agree on them, and the same ids appear in every locale
- * so an entry is the same entry whichever language you read it in.
+ * The CV, in English. Ids are literals rather than `newId()` so the server and
+ * the client agree on them, and the same ids appear in every locale so an entry
+ * is the same entry whichever language you read it in.
  */
 export const resume: ResumeContent = resumeContentSchema.parse({
 	accent: "slate",
 	profile: {
 		firstName: "Mathias",
 		lastName: "Kolberg",
-		headline: "Frontend engineer — interfaces, motion and design systems",
-		email: "hei@example.com",
-		phone: "+47 400 00 000",
+		headline:
+			"Fullstack developer — e-commerce, integrations and the storefronts in front of them",
+		email: "mathias.ck2000@gmail.com",
+		phone: "+47 476 84 559",
 		location: "Oslo, Norway",
-		website: "mathiaskolberg.example",
+		website: "github.com/MathiasCK",
 		summary:
-			"I build the layer people actually touch. Nine years of turning design files into interfaces that stay fast, legible and calm under real traffic — most recently as the person a team asks when a page feels wrong but nobody can say why.",
+			"Fullstack developer and technical advisor at TRY Dig, working on modern e-commerce — storefronts, third-party integrations and CMS implementations. Mostly TypeScript on Next.js, Bun and Cloudflare, with Centra and Shopify for commerce and Storyblok and Sanity for content.",
 	},
 	experience: [
 		{
-			id: "exp-nordlys",
-			role: "Senior Frontend Engineer",
-			company: "Nordlys Studio",
+			id: "exp-try",
+			role: "Fullstack developer & technical advisor",
+			company: "TRY Dig",
 			location: "Oslo",
-			startDate: "2022-08",
+			startDate: "2025-08",
 			endDate: "",
 			current: true,
 			bullets: [
-				"Lead frontend on a rebuild that cut Largest Contentful Paint from 4.1s to 1.2s and doubled mobile conversion.",
-				"Built the design system three product teams ship on — 40 components, versioned tokens, adopted without a mandate.",
-				"Set the motion language: scroll-driven, reduced-motion aware, and specified so designers can hand over timing rather than vibes.",
-				"Mentor two juniors; run the frontend guild and its review standards.",
+				"Build modern e-commerce as part of TRY Digital, following TRY's acquisition of Frend — frontend, backend, third-party integrations and CMS implementations.",
+				"Work primarily in TypeScript: Next.js on the frontend, Bun, Node and Cloudflare on the backend, Centra and Shopify as product backends, Storyblok and Sanity for content.",
+				"Build the integrations commerce actually runs on — Adyen, Ingrid and Kustom (formerly Klarna Checkout) for payment and delivery, GTM, PostHog, GA4 and Klaviyo for tracking.",
+				"Advise as much as I build: technical guidance on Algolia and Klaviyo, and close weekly follow-up with clients on where their setup goes next.",
+				"Moved into a more hybrid role — larger ownership of projects, coordinating deliveries, and solving the problems that only make sense once you can see the whole system.",
 			],
 		},
 		{
-			id: "exp-havn",
-			role: "Frontend Engineer",
-			company: "Havn Digital",
+			id: "exp-emeline",
+			role: "Developer",
+			company: "Emeline Essentials",
 			location: "Oslo",
-			startDate: "2019-03",
-			endDate: "2022-07",
-			current: false,
+			startDate: "2026-01",
+			endDate: "",
+			current: true,
 			bullets: [
-				"Shipped 20+ campaign sites and two long-lived products for clients in retail, energy and public sector.",
-				"Moved the agency's delivery stack to TypeScript and component testing, which took post-launch hotfixes down by roughly half.",
-				"Took accessibility from an afterthought to a release gate — every handover left at WCAG 2.1 AA.",
+				"Develop emeline.no in my own time — a Shopify store built on Bun and Next.js.",
 			],
 		},
 		{
-			id: "exp-kvist",
-			role: "Frontend Developer",
-			company: "Kvist & Co",
-			location: "Bergen",
-			startDate: "2017-08",
-			endDate: "2019-02",
+			id: "exp-frend",
+			role: "Fullstack developer",
+			company: "Frend Ecommerce",
+			location: "Oslo",
+			startDate: "2024-08",
+			endDate: "2025-08",
 			current: false,
 			bullets: [
-				"First frontend hire. Built the component library the studio still works from.",
-				"Paired with designers daily, which is where the habit of prototyping in the browser came from.",
+				"Joined a close-knit team building modern e-commerce solutions, contributing across frontend, backend, integrations and CMS.",
+				"Worked alongside designers and developers on storefronts and the services behind them, which is where the e-commerce specialism came from.",
+			],
+		},
+		{
+			id: "exp-legalis",
+			role: "Developer",
+			company: "Advokatfirmaet Legalis",
+			location: "Oslo",
+			startDate: "2023-08",
+			endDate: "2024-08",
+			current: false,
+			bullets: [
+				"Responsible for developing and maintaining the firm's web platforms, including advokatchatten.no and kontrakt.legalis.no.",
+				"Held the role alongside a full-time bachelor's degree.",
+			],
+		},
+		{
+			id: "exp-neptune",
+			role: "Developer (internship)",
+			company: "Neptune Software",
+			location: "Oslo",
+			startDate: "2022-03",
+			endDate: "2022-12",
+			current: false,
+			bullets: [
+				"Joined as a full-stack developer straight out of SALT's full-stack JavaScript bootcamp.",
 			],
 		},
 	],
 	education: [
 		{
-			id: "edu-uio",
-			degree: "BSc Informatics — Design, Use, Interaction",
-			school: "University of Oslo",
+			id: "edu-oslomet",
+			degree: "BSc Information Technology",
+			school: "Oslo Metropolitan University",
 			location: "Oslo",
-			startDate: "2014-08",
-			endDate: "2017-06",
-			current: false,
-			description:
-				"Thesis on perceived performance: why a fast page can still feel slow.",
-		},
-		{
-			id: "edu-exchange",
-			degree: "Exchange semester — Interaction Design",
-			school: "TU Delft",
-			location: "Delft",
-			startDate: "2016-01",
-			endDate: "2016-06",
+			startDate: "2020-08",
+			endDate: "2024-06",
 			current: false,
 			description: "",
+		},
+		{
+			id: "edu-salt",
+			degree: "Full Stack Developer",
+			school: "School of Applied Technology <salt/>",
+			location: "Stockholm",
+			startDate: "2021-09",
+			endDate: "2021-12",
+			current: false,
+			description:
+				"One of roughly 30 students picked from over 1000 applicants. 500 coding hours of mob programming, weekly demos and coding tests you had to pass to graduate.",
 		},
 	],
 	skills: [
 		{
 			id: "skill-languages",
 			name: "Languages",
-			items: ["TypeScript", "JavaScript", "HTML", "CSS", "SQL"],
+			items: ["TypeScript", "JavaScript", "SQL", "HTML", "CSS"],
 		},
 		{
 			id: "skill-frameworks",
-			name: "Frameworks",
-			items: ["React", "Next.js", "Astro", "Node", "Bun"],
+			name: "Frameworks & runtime",
+			items: ["Next.js", "React", "Node.js", "Bun"],
 		},
 		{
-			id: "skill-motion",
-			name: "Design & motion",
-			items: ["GSAP", "Figma", "Storybook", "Design tokens", "Tailwind"],
+			id: "skill-commerce",
+			name: "Commerce & CMS",
+			items: ["Centra", "Shopify", "Storyblok", "Sanity"],
+		},
+		{
+			id: "skill-integrations",
+			name: "Integrations",
+			items: ["Algolia", "Klaviyo", "Adyen", "Ingrid", "Kustom"],
 		},
 		{
 			id: "skill-platform",
-			name: "Platform",
-			items: ["Vercel", "Cloudflare", "Postgres", "Drizzle", "Turborepo"],
+			name: "Platform & data",
+			items: ["Cloudflare", "Postgres", "Git", "GTM", "PostHog", "GA4"],
 		},
 	],
 	languages: [
 		{ id: "lang-no", name: "Norwegian", level: "Native" },
 		{ id: "lang-en", name: "English", level: "Fluent" },
-		{ id: "lang-de", name: "German", level: "Conversational" },
 	],
 	links: [
-		{ id: "link-github", label: "GitHub", url: "github.com/mathiasck" },
-		{ id: "link-linkedin", label: "LinkedIn", url: "linkedin.com/in/example" },
-		{ id: "link-site", label: "Website", url: "mathiaskolberg.example" },
+		{ id: "link-github", label: "GitHub", url: "github.com/MathiasCK" },
+		{
+			id: "link-linkedin",
+			label: "LinkedIn",
+			url: "linkedin.com/in/mathias-kolberg-094272197",
+		},
+		{
+			id: "link-instagram",
+			label: "Instagram",
+			url: "instagram.com/mathias_kolberg",
+		},
 	],
+	// The reference list from the CV is deliberately not published — those are
+	// other people's phone numbers and email addresses.
 	referencesOnRequest: true,
 	sectionOrder: [
 		"experience",

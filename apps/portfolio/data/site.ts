@@ -6,12 +6,14 @@ export const nav = [
 	{ href: "#about", key: "about" },
 	{ href: "#experience", key: "experience" },
 	{ href: "#skills", key: "skills" },
-	{ href: "#writing", key: "writing" },
 	{ href: "#contact", key: "contact" },
 ] as const;
 
 export const socials = [
-	{ label: "GitHub", href: "https://github.com/mathiasck" },
-	{ label: "LinkedIn", href: "https://www.linkedin.com/in/example" },
-	{ label: "Bluesky", href: "https://bsky.app/profile/example" },
+	{ label: "GitHub", href: "https://github.com/MathiasCK" },
+	{
+		label: "LinkedIn",
+		href: "https://www.linkedin.com/in/mathias-kolberg-094272197/",
+	},
+	{ label: "Instagram", href: "https://instagram.com/mathias_kolberg" },
 ] as const;

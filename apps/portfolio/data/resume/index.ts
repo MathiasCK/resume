@@ -27,7 +27,9 @@ export const cvVariant = (locale: Locale, slug: CvSlug): ResumeContent => {
 
 	return {
 		...base,
-		experience: base.experience.slice(0, 2).map((entry) => ({
+		// Three, not two: the second entry is a side project, so stopping at two
+		// would drop the previous employer from a CV meant to stand on its own.
+		experience: base.experience.slice(0, 3).map((entry) => ({
 			...entry,
 			bullets: entry.bullets.slice(0, 2),
 		})),

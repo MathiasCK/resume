@@ -23,7 +23,7 @@ export const Contact = async ({ locale }: { locale: Locale }) => {
 		<footer id="contact" className="scroll-mt-24 border-border border-t">
 			<div className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
 				<p className="font-mono text-muted-foreground text-xs uppercase tracking-[0.18em]">
-					<span className="text-foreground/30">06</span> {t("label")}
+					<span className="text-foreground/30">05</span> {t("label")}
 				</p>
 
 				<h2 className="mt-6 font-semibold text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-[-0.04em]">

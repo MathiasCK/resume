@@ -1,14 +1,13 @@
 {
 	"meta": {
 		"name": "Mathias Kolberg",
-		"title": "Mathias Kolberg — Frontend engineer",
-		"description": "Frontend engineer in Oslo. Interfaces, motion and design systems."
+		"title": "Mathias Kolberg — Fullstack developer",
+		"description": "Fullstack developer and technical advisor at TRY Dig in Oslo. E-commerce, integrations and the storefronts in front of them."
 	},
 	"nav": {
 		"about": "About",
 		"experience": "Experience",
 		"skills": "Skills",
-		"writing": "Writing",
 		"contact": "Contact",
 		"home": "Back to top"
 	},
@@ -17,24 +16,38 @@
 		"theme": "Toggle theme"
 	},
 	"hero": {
-		"availability": "Open to work from March 2027",
-		"lines": ["Frontend engineer", "building calm,", "fast interfaces."],
-		"intro": "Nine years turning design files into things people can actually use — in Oslo, mostly in TypeScript, usually with a stopwatch running.",
-		"scroll": "Scroll"
+		"availability": "Fullstack developer & technical advisor at TRY Dig, Oslo",
+		"lines": ["Fullstack developer", "building e-commerce", "that holds up."],
+		"intro": "Four years turning designs into storefronts people actually buy through — frontend, backend, and the integrations in between. Mostly TypeScript.",
+		"scroll": "Scroll",
+		"stack": "Working in"
 	},
 	"about": {
 		"label": "About",
 		"title": "The short version",
 		"paragraphs": [
-			"I care about the part of the stack where the work becomes visible: the first paint, the way a list settles after it loads, whether a form tells you what went wrong before you have to guess.",
-			"Most of what I do is unglamorous — measuring, deleting, naming things properly, and making the fast path the easy one for the next person. The animation is the last five percent, and it only earns its place when the thing underneath is already solid.",
-			"Right now I work on design systems and motion at a studio in Oslo. Outside of that I build small tools I actually use, like the CV builder this site pulls its PDF from."
+			"Day to day I build modern e-commerce at TRY — frontend, backend, integrations and CMS. The stack is mostly TypeScript: Next.js on the frontend, Bun, Node and Cloudflare on the backend, Centra and Shopify as product backends, Storyblok and Sanity for content.",
+			"The work reaches well past the code. It runs from implementing design and building integrations against payment and delivery providers, to technical development and close, weekly follow-up with clients. That has taught me as much about working in a team and understanding what a client actually needs as it has about any framework.",
+			"Lately the role has turned hybrid: more ownership of projects, coordinating deliveries, and solving the problems that only make sense once you can see the whole system rather than one piece of it.",
+			"The interest doesn't stop when the working day does — in my spare time I help build Emeline Essentials, a Shopify store on Bun and Next.js. Away from the screen it's bouldering, golf, tennis and cooking."
 		],
 		"stats": [
-			{ "value": "9", "label": "Years shipping for the web" },
-			{ "value": "40+", "label": "Sites and products launched" },
-			{ "value": "1.2s", "label": "LCP on the last rebuild" },
-			{ "value": "AA", "label": "Accessibility baseline, every handover" }
+			{
+				"value": "4",
+				"label": "Years building for the web"
+			},
+			{
+				"value": "30 / 1000+",
+				"label": "Picked for SALT's full-stack bootcamp"
+			},
+			{
+				"value": "BSc",
+				"label": "IT, Oslo Metropolitan University"
+			},
+			{
+				"value": "5",
+				"label": "Payment, delivery and search services wired in"
+			}
 		]
 	},
 	"experience": {
@@ -52,50 +65,16 @@
 		"education": "Education",
 		"languages": "Languages"
 	},
-	"writing": {
-		"label": "Writing",
-		"title": "Notes, occasionally",
-		"posts": [
-			{
-				"slug": "scroll-driven-not-scroll-hijacked",
-				"title": "Scroll-driven, not scroll-hijacked",
-				"date": "2026-09",
-				"readingTime": "6 min",
-				"blurb": "Tying animation to scroll position is fine. Taking scroll away from the reader is not. A short taxonomy of which is which."
-			},
-			{
-				"slug": "a-design-system-is-a-contract",
-				"title": "A design system is a contract",
-				"date": "2026-05",
-				"readingTime": "8 min",
-				"blurb": "Adoption problems are almost never component problems. What actually gets a system used is knowing who owes what to whom."
-			},
-			{
-				"slug": "a-cv-builder-in-a-weekend",
-				"title": "I built a CV builder instead of updating my CV",
-				"date": "2026-02",
-				"readingTime": "5 min",
-				"blurb": "On yak shaving, and on why the PDF you download from this page is rendered by the same code that renders its preview."
-			},
-			{
-				"slug": "the-end-of-the-config-file",
-				"title": "Tailwind v4 and the end of the config file",
-				"date": "2025-11",
-				"readingTime": "4 min",
-				"blurb": "Moving tokens into CSS sounded like a lateral move. Six months in, it changed how I hand work to designers."
-			}
-		]
-	},
 	"contact": {
 		"label": "Contact",
 		"lines": ["Got something", "worth building?"],
 		"replies": "Usually replies within a day",
 		"colophon": "The CV on this page is rendered by the same templates as the builder app.",
 		"marquee": [
-			"Available from March 2027",
-			"Frontend engineering",
-			"Design systems",
-			"Motion",
+			"Fullstack development",
+			"E-commerce",
+			"Next.js & Bun",
+			"Centra & Shopify",
 			"Oslo"
 		]
 	},
@@ -109,7 +88,7 @@
 			},
 			"one-page": {
 				"label": "One-page CV",
-				"description": "The last two roles, trimmed. Fits on one page."
+				"description": "The three most recent roles, trimmed. Fits on one page."
 			}
 		}
 	}

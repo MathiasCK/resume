@@ -8,12 +8,11 @@ No "my projects" section, by design. The work is described in the experience tim
 
 | Section | What it does |
 | --- | --- |
-| **Hero** | Name, headline and availability. Masked line reveal, a grid that fades at the edges, and a soft glow that follows the cursor. Recedes as the page scrolls past it. |
+| **Hero** | Name, headline, current role and the local time in Oslo, over a ticker cycling the headline stack. Masked line reveal, a grid that fades at the edges, and a soft glow that follows the cursor. Recedes as the page scrolls past it. |
 | **About** | The short version in prose, plus four stat tiles. |
 | **Experience** | A timeline whose rail draws itself as you scroll. One entry per role from the CV data. |
 | **Skills** | The CV's skill groups as rows of chips. |
 | **Background** | Education, and languages with a level bar that fills on entry. |
-| **Writing** | A notes feed — placeholder posts, no routes behind them yet. |
 | **Contact** | Email, socials, a second download button, and an endless marquee. |
 
 A fixed header carries the section nav (which highlights whatever you're reading), the language switcher, the theme toggle, the download button, and a hairline progress bar.
@@ -59,7 +58,7 @@ The route renders [`@resume/pdf`](../../packages/pdf) — the **same** template 
 | Slug | What it is |
 | --- | --- |
 | `full` | Every role, every bullet. Two pages. |
-| `one-page` | The last two roles with two bullets each, one education entry, no links or references. One page. |
+| `one-page` | The three most recent roles with two bullets each, one education entry, no links or references. One page. |
 
 Adding a version means adding a transform to `cvVariant()` — never a second copy of the content. Because a variant is a function of `(locale, slug)`, adding a language gives you every variant in it for free.
 
@@ -67,7 +66,7 @@ Adding a version means adding a transform to `cvVariant()` — never a second co
 
 ## 📝 The data
 
-Everything on the page is **placeholder content**, split by what it is rather than by where it appears:
+Content is split by what it is rather than by where it appears:
 
 | | |
 | --- | --- |
@@ -76,7 +75,12 @@ Everything on the page is **placeholder content**, split by what it is rather th
 | [`messages/*.json`](messages) | Every readable string that isn't CV data: hero copy, the about prose, stats, the writing feed, section titles, button labels. |
 | [`data/site.ts`](data/site.ts) | Anchors and social URLs — the same in any language. |
 
-Swap the resume files for a real CV, or fetch one from the builder, and nothing else changes.
+The CV data and the page copy are **real** — there is no placeholder content left on the page.
+
+Two things in the CV data are published deliberately, and are worth a second look before the site goes public:
+
+- **Phone number and personal email** appear in the downloadable PDF, because they are on the CV. Clear `profile.phone` in both `data/resume/*.ts` to drop it.
+- **The reference list is not published.** The CV names eight people with their phone numbers and email addresses; `referencesOnRequest: true` prints "References available on request" instead.
 
 ## 🎬 Motion
 
@@ -94,6 +98,8 @@ The reusable pieces live in [`components/ui`](components/ui):
 | `<Marquee>` | An endless band — the track is rendered twice and shifted by half its width, so the seam never shows. |
 | `<TimelineRail>` / `<LanguageBar>` | Scrubbed and triggered bars. |
 | `<ScrollProgress>` | The hairline under the header. |
+| `<StackTicker>` | Rolls through the headline stack one word at a time. Its words come from the CV's own skill groups (`skill-frameworks` + `skill-commerce`), so the hero can never advertise something the CV doesn't — and it stops at eight, because a ticker nobody waits out says nothing. |
+| `<LocalTime>` | The clock in Oslo. Renders a placeholder on the server and fills on mount, since a clock is the one thing that cannot survive hydration. |
 
 The hidden start state for reveals lives in CSS (`[data-reveal]` in [`app/globals.css`](app/globals.css)) rather than in JavaScript, so nothing flashes before GSAP loads — and a reduced-motion or no-JS visitor never sees it hidden at all.
 
@@ -110,7 +116,7 @@ apps/portfolio/
 │   └── providers.tsx               # next-themes
 ├── components/
 │   ├── pages/home-page.tsx         # reads the locale, composes the sections
-│   ├── sections/                   # hero · about · experience · skills · background · writing · contact · site-header
+│   ├── sections/                   # hero · about · experience · skills · background · contact · site-header
 │   ├── ui/                         # the motion primitives above
 │   ├── download-cv.tsx             # the variant dropdown
 │   └── locale-switcher.tsx         # EN / NO

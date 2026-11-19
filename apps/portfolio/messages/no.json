@@ -1,14 +1,13 @@
 {
 	"meta": {
 		"name": "Mathias Kolberg",
-		"title": "Mathias Kolberg — Frontendutvikler",
-		"description": "Frontendutvikler i Oslo. Grensesnitt, bevegelse og designsystemer."
+		"title": "Mathias Kolberg — Fullstackutvikler",
+		"description": "Fullstackutvikler og teknisk rådgiver i TRY Dig i Oslo. Netthandel, integrasjoner og nettbutikkene foran dem."
 	},
 	"nav": {
 		"about": "Om meg",
 		"experience": "Erfaring",
 		"skills": "Ferdigheter",
-		"writing": "Skriving",
 		"contact": "Kontakt",
 		"home": "Til toppen"
 	},
@@ -17,24 +16,38 @@
 		"theme": "Bytt tema"
 	},
 	"hero": {
-		"availability": "Ledig fra mars 2027",
-		"lines": ["Frontendutvikler", "som bygger rolige,", "raske grensesnitt."],
-		"intro": "Ni år med å gjøre designfiler om til noe folk faktisk får brukt — i Oslo, stort sett i TypeScript, som regel med stoppeklokka i gang.",
-		"scroll": "Bla"
+		"availability": "Fullstackutvikler og teknisk rådgiver i TRY Dig, Oslo",
+		"lines": ["Fullstackutvikler", "som bygger netthandel", "som holder."],
+		"intro": "Fire år med å gjøre design om til nettbutikker folk faktisk handler i — frontend, backend og integrasjonene imellom. Stort sett TypeScript.",
+		"scroll": "Bla",
+		"stack": "Jobber i"
 	},
 	"about": {
 		"label": "Om meg",
 		"title": "Kortversjonen",
 		"paragraphs": [
-			"Jeg bryr meg om den delen av stacken der arbeidet blir synlig: den første visningen, måten en liste faller på plass på når den er lastet, om et skjema sier fra hva som gikk galt før du må gjette.",
-			"Det meste av det jeg gjør er lite glamorøst — måle, slette, navngi ting ordentlig, og sørge for at den raske veien også er den enkleste for den neste. Animasjonen er de siste fem prosentene, og den fortjener plassen sin først når det under allerede står støtt.",
-			"Nå jobber jeg med designsystemer og bevegelse i et studio i Oslo. Ved siden av bygger jeg små verktøy jeg faktisk bruker selv, som CV-byggeren denne siden henter PDF-en sin fra."
+			"Til daglig jobber jeg med utvikling av moderne e-commerce-løsninger i TRY, hvor jeg jobber både frontend, backend og med ulike integrasjoner og CMS-løsninger. Stacken er hovedsakelig bygget på TypeScript: Next.js i frontend, Bun, Node og Cloudflare i backend, Centra og Shopify som produktbackend, Storyblok og Sanity for innhold.",
+			"Arbeidsoppgavene strekker seg langt forbi selve utviklingen. Jeg jobber med alt fra implementering av design og utvikling av integrasjoner mot betalings- og fraktløsninger, til teknisk videreutvikling og tett, ukentlig oppfølging med kunder. Det har gitt god erfaring med å jobbe i team, planlegge og forstå kundenes helhetlige behov — samtidig som jeg bidrar med teknisk rådgivning.",
+			"Den siste tiden har jeg fått en mer hybrid rolle, noe som gir meg muligheten til å ta større eierskap til prosjekter, koordinere ulike leveranser, og finne gode løsninger på problemstillinger som krever at man ser helheten i systemet.",
+			"Interessen for e-handel stopper ikke når arbeidsdagen er over — på fritiden er jeg med på å utvikle Shopify-butikken Emeline Essentials. Ellers blir det bouldering, golf, tennis og matlaging."
 		],
 		"stats": [
-			{ "value": "9", "label": "År med utvikling for web" },
-			{ "value": "40+", "label": "Nettsteder og produkter lansert" },
-			{ "value": "1,2s", "label": "LCP etter siste ombygging" },
-			{ "value": "AA", "label": "Universell utforming, hver leveranse" }
+			{
+				"value": "4",
+				"label": "År med utvikling for web"
+			},
+			{
+				"value": "30 / 1000+",
+				"label": "Plukket ut til SALTs fullstack-bootcamp"
+			},
+			{
+				"value": "BSc",
+				"label": "IT, OsloMet"
+			},
+			{
+				"value": "5",
+				"label": "Betalings-, frakt- og søketjenester integrert"
+			}
 		]
 	},
 	"experience": {
@@ -52,50 +65,16 @@
 		"education": "Utdanning",
 		"languages": "Språk"
 	},
-	"writing": {
-		"label": "Skriving",
-		"title": "Notater, innimellom",
-		"posts": [
-			{
-				"slug": "scroll-driven-not-scroll-hijacked",
-				"title": "Styrt av scroll, ikke kapret av den",
-				"date": "2026-09",
-				"readingTime": "6 min",
-				"blurb": "Å knytte animasjon til scrollposisjon er helt greit. Å ta scrollen fra leseren er det ikke. En kort oppskrift på hva som er hva."
-			},
-			{
-				"slug": "a-design-system-is-a-contract",
-				"title": "Et designsystem er en avtale",
-				"date": "2026-05",
-				"readingTime": "8 min",
-				"blurb": "Problemer med adopsjon handler nesten aldri om komponentene. Det som faktisk får et system tatt i bruk, er at alle vet hvem som skylder hvem hva."
-			},
-			{
-				"slug": "a-cv-builder-in-a-weekend",
-				"title": "Jeg bygde en CV-bygger i stedet for å oppdatere CV-en",
-				"date": "2026-02",
-				"readingTime": "5 min",
-				"blurb": "Om omveier, og om hvorfor PDF-en du laster ned herfra blir tegnet av akkurat den samme koden som tegner forhåndsvisningen."
-			},
-			{
-				"slug": "the-end-of-the-config-file",
-				"title": "Tailwind v4 og slutten på konfigurasjonsfila",
-				"date": "2025-11",
-				"readingTime": "4 min",
-				"blurb": "Å flytte tokens inn i CSS hørtes ut som et sidesteg. Et halvår senere har det endret måten jeg leverer arbeid til designere på."
-			}
-		]
-	},
 	"contact": {
 		"label": "Kontakt",
 		"lines": ["Har du noe", "som er verdt å bygge?"],
 		"replies": "Svarer som regel innen en dag",
 		"colophon": "CV-en på denne siden tegnes av de samme malene som byggerappen bruker.",
 		"marquee": [
-			"Ledig fra mars 2027",
-			"Frontendutvikling",
-			"Designsystemer",
-			"Bevegelse",
+			"Fullstackutvikling",
+			"Netthandel",
+			"Next.js og Bun",
+			"Centra og Shopify",
 			"Oslo"
 		]
 	},
@@ -109,7 +88,7 @@
 			},
 			"one-page": {
 				"label": "CV på én side",
-				"description": "De to siste rollene, strammet inn. Får plass på én side."
+				"description": "De tre siste rollene, strammet inn. Får plass på én side."
 			}
 		}
 	}

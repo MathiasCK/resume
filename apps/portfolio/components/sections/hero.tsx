@@ -3,10 +3,19 @@
 import { ArrowDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
+import { LocalTime } from "~/components/ui/local-time";
 import { RevealLines } from "~/components/ui/reveal-lines";
+import { StackTicker } from "~/components/ui/stack-ticker";
 import { gsap, useGSAP, withMotion } from "~/lib/gsap";
 
-export const Hero = ({ name }: { name: string }) => {
+export const Hero = ({
+	name,
+	stack,
+}: {
+	name: string;
+	/** Pulled from the CV's skill groups by the page, never written out here. */
+	stack: readonly string[];
+}) => {
 	const root = useRef<HTMLElement>(null);
 	const t = useTranslations("hero");
 	const lines = t.raw("lines") as string[];
@@ -104,16 +113,20 @@ export const Hero = ({ name }: { name: string }) => {
 				data-hero-inner
 				className="mx-auto w-full max-w-6xl px-5 pt-28 pb-24 sm:px-8"
 			>
-				<p
+				<div
 					data-fade
-					className="flex items-center gap-2.5 text-muted-foreground text-sm"
+					className="flex flex-wrap items-center justify-between gap-3 border-border border-b pb-4"
 				>
-					<span className="relative flex size-2">
-						<span className="absolute inline-flex size-full animate-ping rounded-full bg-foreground/40" />
-						<span className="relative inline-flex size-2 rounded-full bg-foreground" />
-					</span>
-					{t("availability")}
-				</p>
+					<p className="flex items-center gap-2.5 text-muted-foreground text-sm">
+						<span className="relative flex size-2">
+							<span className="absolute inline-flex size-full animate-ping rounded-full bg-foreground/40" />
+							<span className="relative inline-flex size-2 rounded-full bg-foreground" />
+						</span>
+						{t("availability")}
+					</p>
+
+					<LocalTime />
+				</div>
 
 				<h1 className="mt-8 font-semibold text-[clamp(2.75rem,9vw,7.5rem)] leading-[0.92] tracking-[-0.045em]">
 					<span className="sr-only">
@@ -124,13 +137,17 @@ export const Hero = ({ name }: { name: string }) => {
 					</span>
 				</h1>
 
-				<div className="mt-12 flex flex-col gap-8 border-border border-t pt-8 sm:flex-row sm:items-start sm:justify-between">
+				<div className="mt-12 flex flex-col gap-8 border-border border-t pt-8 sm:flex-row sm:items-start sm:justify-between sm:gap-12">
 					<p
 						data-fade
 						className="max-w-md text-balance text-muted-foreground leading-relaxed"
 					>
 						{t("intro")}
 					</p>
+
+					<div data-fade className="sm:pt-1">
+						<StackTicker label={t("stack")} items={stack} />
+					</div>
 
 					<a
 						data-fade
