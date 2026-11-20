@@ -19,12 +19,12 @@ const createStyles = (accent: ReturnType<typeof accentOf>) =>
 	StyleSheet.create({
 		page: {
 			fontFamily: "Inter",
-			fontSize: 9.5,
-			lineHeight: 1.5,
+			fontSize: 10,
+			lineHeight: 1.6,
 			color: COLORS.text,
-			paddingTop: 48,
-			paddingBottom: 56,
-			paddingHorizontal: 52,
+			paddingTop: 54,
+			paddingBottom: 62,
+			paddingHorizontal: 48,
 		},
 		header: {
 			flexDirection: "row",
@@ -33,28 +33,28 @@ const createStyles = (accent: ReturnType<typeof accentOf>) =>
 		},
 		headerDetails: { flex: 1, paddingRight: 16 },
 		photo: {
-			width: 78,
-			height: 78,
-			borderRadius: 39,
+			width: 88,
+			height: 88,
+			borderRadius: 44,
 			objectFit: "cover",
 			borderWidth: 2,
 			borderColor: accent.rule,
 		},
 		name: {
-			fontSize: 23,
+			fontSize: 30,
 			fontWeight: 700,
-			letterSpacing: -0.6,
+			letterSpacing: -1,
 			lineHeight: 1.2,
 		},
 		headline: {
 			fontSize: 11,
-			fontWeight: 600,
+			fontWeight: 500,
 			color: accent.color,
-			marginTop: 4,
+			marginTop: 6,
 		},
 		headerRule: {
-			marginTop: 14,
-			borderBottomWidth: 1.5,
+			marginTop: 22,
+			borderBottomWidth: 2,
 			borderBottomColor: accent.rule,
 		},
 		contact: {
@@ -65,29 +65,31 @@ const createStyles = (accent: ReturnType<typeof accentOf>) =>
 			fontSize: 9,
 		},
 		contactItem: { marginRight: 10 },
-		summary: { marginTop: 12 },
-		section: { marginTop: 18 },
+		summary: { marginTop: 18, paddingLeft: 96, color: COLORS.muted },
+		section: { marginTop: 24 },
+		sectionRow: { flexDirection: "row" },
+		sectionGutter: { width: 96, paddingRight: 14 },
+		sectionBody: { flex: 1 },
+		sectionRest: { paddingLeft: 96 },
 		sectionTitle: {
-			fontSize: 9,
+			fontSize: 8.5,
 			fontWeight: 700,
-			letterSpacing: 1.1,
+			letterSpacing: 1.4,
 			textTransform: "uppercase",
 			color: accent.color,
-			paddingBottom: 4,
-			borderBottomWidth: 0.75,
-			borderBottomColor: accent.rule,
+			marginTop: 2,
 		},
-		entry: { marginTop: 10 },
+		entry: { marginTop: 14 },
 		entryHeader: {
 			flexDirection: "row",
 			justifyContent: "space-between",
 			alignItems: "flex-start",
 		},
-		entryTitle: { fontSize: 10.5, fontWeight: 600, flex: 1, paddingRight: 12 },
+		entryTitle: { fontSize: 11, fontWeight: 600, flex: 1, paddingRight: 12 },
 		entryMeta: { fontSize: 9, color: COLORS.muted },
 		entrySubtitle: { fontSize: 9.5, fontWeight: 500, color: COLORS.muted },
-		bullets: { marginTop: 4 },
-		bullet: { flexDirection: "row", marginTop: 2 },
+		bullets: { marginTop: 6 },
+		bullet: { flexDirection: "row", marginTop: 3.5 },
 		bulletDot: { width: 10, color: accent.color },
 		bulletText: { flex: 1 },
 		row: { flexDirection: "row", alignItems: "baseline", marginTop: 4 },
@@ -140,11 +142,13 @@ const Section = ({
 
 	return (
 		<View style={styles.section}>
-			<View wrap={false}>
-				<Text style={styles.sectionTitle}>{title}</Text>
-				{first}
+			<View style={styles.sectionRow} wrap={false}>
+				<View style={styles.sectionGutter}>
+					<Text style={styles.sectionTitle}>{title}</Text>
+				</View>
+				<View style={styles.sectionBody}>{first}</View>
 			</View>
-			{rest}
+			{rest.length > 0 && <View style={styles.sectionRest}>{rest}</View>}
 		</View>
 	);
 };

@@ -96,7 +96,8 @@ export const resume: ResumeContent = resumeContentSchema.parse({
 			startDate: "2020-08",
 			endDate: "2024-06",
 			current: false,
-			description: "",
+			description:
+				"Full-time degree with a year out: the full-stack programme at School of Applied Technology in Stockholm, followed by a developer internship at Neptune Software. Returned to finish the degree while working as a developer at Advokatfirmaet Legalis.",
 		},
 		{
 			id: "edu-salt",
