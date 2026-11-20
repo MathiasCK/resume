@@ -10,7 +10,7 @@ import type { Locale } from "@resume/i18n";
 import type { ResumeContent, ResumeSection } from "@resume/schemas";
 import { accentOf, RESUME_TEXT, sectionLabels } from "@resume/schemas";
 import { formatRange } from "@resume/utils";
-import type { PropsWithChildren } from "react";
+import { Children, type PropsWithChildren } from "react";
 import { COLORS, registerFonts } from "./fonts";
 
 registerFonts();
@@ -121,16 +121,33 @@ const getStyles = (id: string) => {
 	return styles;
 };
 
+/**
+ * Sections flow across pages. Marking the whole section `wrap={false}` makes
+ * it atomic, so a section that doesn't fit in what's left of the page jumps to
+ * the next one and leaves the rest of the page blank — individual entries are
+ * the right unit to keep whole, and they set `wrap={false}` themselves.
+ *
+ * The heading is grouped with the first entry in one unbreakable block so a
+ * heading is never left stranded at the foot of a page. (`minPresenceAhead`
+ * reads like the tool for this but doesn't fire here.)
+ */
 const Section = ({
 	styles,
 	title,
 	children,
-}: PropsWithChildren<{ styles: Styles; title: string }>) => (
-	<View style={styles.section} wrap={false}>
-		<Text style={styles.sectionTitle}>{title}</Text>
-		{children}
-	</View>
-);
+}: PropsWithChildren<{ styles: Styles; title: string }>) => {
+	const [first, ...rest] = Children.toArray(children);
+
+	return (
+		<View style={styles.section}>
+			<View wrap={false}>
+				<Text style={styles.sectionTitle}>{title}</Text>
+				{first}
+			</View>
+			{rest}
+		</View>
+	);
+};
 
 const Bullets = ({ styles, items }: { styles: Styles; items: string[] }) => {
 	const visible = items.filter((item) => item.trim());
@@ -219,6 +236,18 @@ const sectionContent = (
 					))}
 				</Section>
 			) : null;
+
+		case "hobbies": {
+			const hobbies = content.hobbies.filter((hobby) => hobby.trim());
+
+			return hobbies.length ? (
+				<Section key={section} styles={styles} title={labels[section]}>
+					<View style={styles.row}>
+						<Text style={styles.bulletText}>{hobbies.join(" · ")}</Text>
+					</View>
+				</Section>
+			) : null;
+		}
 
 		case "languages":
 			return content.languages.length ? (

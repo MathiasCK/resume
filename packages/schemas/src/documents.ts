@@ -24,6 +24,7 @@ export const RESUME_SECTIONS = [
 	"skills",
 	"languages",
 	"links",
+	"hobbies",
 	"references",
 ] as const;
 
@@ -103,6 +104,8 @@ export const resumeContentSchema = z.object({
 	languages: z.array(languageSchema).default([]),
 	links: z.array(linkSchema).default([]),
 	accent: accentSchema,
+	/** A plain list — hobbies read as one line on a CV, not as entries. */
+	hobbies: z.array(z.string()).default([]),
 	references: z.array(referenceSchema).default([]),
 	/** Renders "References available on request" instead of the entries. */
 	referencesOnRequest: z.boolean().default(false),
@@ -246,6 +249,7 @@ export const SECTION_LABELS: Record<ResumeSection, string> = {
 	skills: "Skills",
 	languages: "Languages",
 	links: "Links",
+	hobbies: "Hobbies",
 	references: "References",
 };
 
@@ -255,6 +259,7 @@ const SECTION_LABELS_NO: Record<ResumeSection, string> = {
 	skills: "Ferdigheter",
 	languages: "Språk",
 	links: "Lenker",
+	hobbies: "Interesser",
 	references: "Referanser",
 };
 

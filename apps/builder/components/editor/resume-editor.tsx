@@ -69,7 +69,7 @@ const SectionCard = ({
 	children,
 }: PropsWithChildren<{
 	section: ResumeSection;
-	onAdd: () => void;
+	onAdd?: () => void;
 	onMove: (section: ResumeSection, delta: number) => void;
 }>) => (
 	<Card>
@@ -96,10 +96,12 @@ const SectionCard = ({
 				>
 					<ChevronDown className="size-4" />
 				</Button>
-				<Button type="button" size="sm" variant="outline" onClick={onAdd}>
-					<Plus className="size-4" />
-					Add
-				</Button>
+				{onAdd && (
+					<Button type="button" size="sm" variant="outline" onClick={onAdd}>
+						<Plus className="size-4" />
+						Add
+					</Button>
+				)}
 			</CardAction>
 		</CardHeader>
 		<CardContent className="grid gap-3">{children}</CardContent>
@@ -473,6 +475,29 @@ export const ResumeEditor = () => {
 						</EntryCard>
 					)}
 				</SortableList>
+			</SectionCard>
+		),
+
+		hobbies: (
+			<SectionCard section="hobbies" onMove={moveSection}>
+				<TextField
+					label="Hobbies"
+					placeholder="Climbing, chess, baking"
+					hint={
+						<span className="text-muted-foreground text-xs">
+							comma separated
+						</span>
+					}
+					value={content.hobbies.join(", ")}
+					onChange={(event) =>
+						patch({
+							hobbies: event.target.value
+								.split(",")
+								.map((hobby) => hobby.trim())
+								.filter(Boolean),
+						})
+					}
+				/>
 			</SectionCard>
 		),
 
