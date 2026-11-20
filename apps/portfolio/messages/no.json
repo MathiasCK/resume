@@ -69,7 +69,6 @@
 		"label": "Kontakt",
 		"lines": ["Har du noe", "som er verdt å bygge?"],
 		"replies": "Svarer som regel innen en dag",
-		"colophon": "CV-en på denne siden tegnes av de samme malene som byggerappen bruker.",
 		"marquee": [
 			"Fullstackutvikling",
 			"Netthandel",
@@ -79,17 +78,6 @@
 		]
 	},
 	"cv": {
-		"download": "Last ned CV",
-		"choose": "Velg en versjon",
-		"variants": {
-			"full": {
-				"label": "Fullstendig CV",
-				"description": "Alle roller, alle punkter. To sider."
-			},
-			"one-page": {
-				"label": "CV på én side",
-				"description": "De tre siste rollene, strammet inn. Får plass på én side."
-			}
-		}
+		"download": "Last ned CV"
 	}
 }

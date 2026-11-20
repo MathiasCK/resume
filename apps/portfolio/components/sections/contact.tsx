@@ -80,7 +80,6 @@ export const Contact = async ({ locale }: { locale: Locale }) => {
 					<p>
 						© {year} {fullName}
 					</p>
-					<p>{t("colophon")}</p>
 				</div>
 			</div>
 		</footer>

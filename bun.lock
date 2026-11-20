@@ -66,6 +66,7 @@
         "@resume/schemas": "workspace:^",
         "@resume/ui": "workspace:^",
         "@resume/utils": "workspace:^",
+        "@t3-oss/env-core": "^0.13.11",
         "gsap": "^3.13.0",
         "lucide-react": "^0.468.0",
         "next": "16.4.6",
@@ -74,6 +75,7 @@
         "radix-ui": "^1.8.1",
         "react": "19.3.0",
         "react-dom": "19.3.0",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@tailwindcss/turbopack": "4.3.3",
@@ -101,6 +103,7 @@
       "version": "1.0.0",
       "dependencies": {
         "@react-pdf/renderer": "^4.3.1",
+        "@resume/i18n": "workspace:^",
         "@resume/schemas": "workspace:^",
         "@resume/utils": "workspace:^",
       },
@@ -116,6 +119,7 @@
       "name": "@resume/schemas",
       "version": "1.0.0",
       "dependencies": {
+        "@resume/i18n": "workspace:^",
         "@resume/utils": "workspace:^",
         "zod": "^4.4.3",
       },

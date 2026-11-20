@@ -2,7 +2,7 @@
 	"name": "@resume/portfolio",
 	"private": true,
 	"version": "0.1.0",
-	"description": "Personal portfolio site \u2014 a scroll-animated CV in the browser, with the same resume data rendered on demand as a downloadable PDF.",
+	"description": "Personal portfolio site — a scroll-animated CV in the browser, with the same resume data rendered on demand as a downloadable PDF.",
 	"keywords": [
 		"portfolio",
 		"resume",
@@ -29,6 +29,7 @@
 		"@resume/schemas": "workspace:^",
 		"@resume/ui": "workspace:^",
 		"@resume/utils": "workspace:^",
+		"@t3-oss/env-core": "^0.13.11",
 		"gsap": "^3.13.0",
 		"lucide-react": "^0.468.0",
 		"next": "16.4.6",
@@ -36,7 +37,8 @@
 		"next-themes": "^0.4.6",
 		"radix-ui": "^1.8.1",
 		"react": "19.3.0",
-		"react-dom": "19.3.0"
+		"react-dom": "19.3.0",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@tailwindcss/turbopack": "4.3.3",

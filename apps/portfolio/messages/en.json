@@ -69,7 +69,6 @@
 		"label": "Contact",
 		"lines": ["Got something", "worth building?"],
 		"replies": "Usually replies within a day",
-		"colophon": "The CV on this page is rendered by the same templates as the builder app.",
 		"marquee": [
 			"Fullstack development",
 			"E-commerce",
@@ -79,17 +78,6 @@
 		]
 	},
 	"cv": {
-		"download": "Download CV",
-		"choose": "Choose a version",
-		"variants": {
-			"full": {
-				"label": "Full CV",
-				"description": "Every role, every bullet. Two pages."
-			},
-			"one-page": {
-				"label": "One-page CV",
-				"description": "The three most recent roles, trimmed. Fits on one page."
-			}
-		}
+		"download": "Download CV"
 	}
 }
