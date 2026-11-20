@@ -146,10 +146,8 @@ export const CoverLetterDocument = ({
 					<Text style={styles.closing}>{content.closing}</Text>
 				)}
 
-				{Boolean(content.signature.trim() || sender.fullName) && (
-					<Text style={styles.signature}>
-						{content.signature.trim() || sender.fullName}
-					</Text>
+				{Boolean(content.signature.trim()) && (
+					<Text style={styles.signature}>{content.signature}</Text>
 				)}
 			</Page>
 		</Document>

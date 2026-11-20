@@ -211,7 +211,6 @@ export const CoverLetterEditor = ({
 						/>
 						<TextField
 							label="Signature"
-							placeholder={sender.fullName}
 							value={content.signature}
 							onChange={(event) => patch({ signature: event.target.value })}
 						/>

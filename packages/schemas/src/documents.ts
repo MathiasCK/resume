@@ -160,10 +160,10 @@ export const coverLetterContentSchema = z.object({
 		.prefault(emptyObject),
 	date: z.string().default(""),
 	subject: z.string().default(""),
-	greeting: z.string().default("Dear Hiring Manager,"),
+	greeting: z.string().default(""),
 	paragraphs: z.array(z.string()).default([]),
 	accent: accentSchema,
-	closing: z.string().default("Kind regards,"),
+	closing: z.string().default(""),
 	signature: z.string().default(""),
 });
 
