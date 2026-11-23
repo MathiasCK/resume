@@ -1,7 +1,11 @@
 "use client";
 
 import { usePDF } from "@react-pdf/renderer";
-import { CoverLetterDocument, ResumeDocument } from "@resume/pdf";
+import {
+	CoverLetterDocument,
+	ResumeDocument,
+	registerFonts,
+} from "@resume/pdf";
 import type {
 	CoverLetterContent,
 	DocumentContent,
@@ -14,6 +18,9 @@ import { Download, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useDebounced } from "~/hooks/useDebounced";
 import { PREVIEW_DELAY } from "~/lib/constants";
+
+// In the browser the TTFs come off the CDN like any other public asset.
+registerFonts();
 
 type Props = {
 	kind: DocumentKind;

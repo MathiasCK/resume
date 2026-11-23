@@ -1,10 +1,15 @@
 import { renderToBuffer } from "@react-pdf/renderer";
-import { ResumeDocument } from "@resume/pdf";
+import { ResumeDocument, registerFonts } from "@resume/pdf";
 import { parseContent, type ResumeContent } from "@resume/schemas";
 import { slugify, tryCatch } from "@resume/utils";
 import { eq } from "drizzle-orm";
 import { db } from "~/lib/db";
 import { document } from "~/lib/db/schema";
+import { INTER_DATA_URLS } from "~/lib/pdf/inter-data";
+
+// `public/` is served from the CDN and is not on this function's disk, so
+// Inter travels inlined in the bundle rather than as a path to read.
+registerFonts(INTER_DATA_URLS);
 
 /**
  * Renders one CV as a PDF for anyone holding its id — this is what the

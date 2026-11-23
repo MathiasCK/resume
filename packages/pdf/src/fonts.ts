@@ -1,30 +1,42 @@
 import { Font } from "@react-pdf/renderer";
 
+/** The weights the templates actually ask for. */
+export const FONT_WEIGHTS = [400, 500, 600, 700] as const;
+
+export type FontWeight = (typeof FONT_WEIGHTS)[number];
+
+/** Where each weight's TTF lives: a URL, a path on disk, or a data URL. */
+export type FontSources = Record<FontWeight, string>;
+
+/**
+ * The browser default — the files the builder serves from `public/fonts`, so
+ * the renderer never reaches out to a third-party CDN. A missing font there
+ * would silently fall back to Helvetica mid-document.
+ */
+export const WEB_FONT_SOURCES: FontSources = {
+	400: "/fonts/Inter-400.ttf",
+	500: "/fonts/Inter-500.ttf",
+	600: "/fonts/Inter-600.ttf",
+	700: "/fonts/Inter-700.ttf",
+};
+
 let registered = false;
 
 /**
- * In the browser the files are fetched from `public/`; under Node (scripts,
- * or a future server-side export) react-pdf reads them straight off disk.
+ * Registers Inter once per process. Call this before rendering a document —
+ * the templates deliberately do not register on import, because a server has
+ * to hand in its own sources: in a serverless function `public/` is not on
+ * disk, so the CV route passes data URLs instead of these paths.
  */
-const base =
-	typeof window === "undefined" ? `${process.cwd()}/public/fonts` : "/fonts";
-
-/**
- * Registers Inter once per browser session. The files are served from
- * `public/fonts` so the renderer never reaches out to a third-party CDN —
- * a missing font there would silently fall back to Helvetica mid-document.
- */
-export const registerFonts = () => {
+export const registerFonts = (sources: FontSources = WEB_FONT_SOURCES) => {
 	if (registered) return;
 
 	Font.register({
 		family: "Inter",
-		fonts: [
-			{ src: `${base}/Inter-400.ttf`, fontWeight: 400 },
-			{ src: `${base}/Inter-500.ttf`, fontWeight: 500 },
-			{ src: `${base}/Inter-600.ttf`, fontWeight: 600 },
-			{ src: `${base}/Inter-700.ttf`, fontWeight: 700 },
-		],
+		fonts: FONT_WEIGHTS.map((fontWeight) => ({
+			src: sources[fontWeight],
+			fontWeight,
+		})),
 	});
 
 	// Hyphenating a CV reads as a typo — keep words whole.

@@ -1,9 +1,7 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { CoverLetterContent } from "@resume/schemas";
 import { accentOf } from "@resume/schemas";
-import { COLORS, registerFonts } from "./fonts";
-
-registerFonts();
+import { COLORS } from "./fonts";
 
 const createStyles = (accent: ReturnType<typeof accentOf>) =>
 	StyleSheet.create({

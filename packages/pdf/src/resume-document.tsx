@@ -11,9 +11,7 @@ import type { ResumeContent, ResumeSection } from "@resume/schemas";
 import { accentOf, RESUME_TEXT, sectionLabels } from "@resume/schemas";
 import { formatRange } from "@resume/utils";
 import { Children, type PropsWithChildren } from "react";
-import { COLORS, registerFonts } from "./fonts";
-
-registerFonts();
+import { COLORS } from "./fonts";
 
 const createStyles = (accent: ReturnType<typeof accentOf>) =>
 	StyleSheet.create({

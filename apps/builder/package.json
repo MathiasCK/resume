@@ -31,6 +31,7 @@
 	"scripts": {
 		"dev": "next dev --experimental-https",
 		"build": "next build",
+		"fonts": "bun run scripts/generate-inter-data.ts",
 		"start": "next start",
 		"typecheck": "tsc --noEmit",
 		"db:generate": "drizzle-kit generate",
