@@ -2,13 +2,7 @@
 
 import { ThemeToggle } from "@resume/ui/theme-toggle";
 import { cn } from "@resume/utils";
-import {
-	FileText,
-	FolderGit2,
-	Languages,
-	Library,
-	SlidersHorizontal,
-} from "lucide-react";
+import { FileText, Library, Palette } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignOutButton } from "~/components/sign-out-button";
@@ -16,14 +10,13 @@ import { SignOutButton } from "~/components/sign-out-button";
 const LINKS = [
 	{ href: "/", label: "Documents", icon: FileText },
 	{ href: "/library", label: "Library", icon: Library },
-	{ href: "/portfolio", label: "Site", icon: SlidersHorizontal },
-	{ href: "/portfolio/translations", label: "Translations", icon: Languages },
-	{ href: "/portfolio/projects", label: "Projects", icon: FolderGit2 },
+	{ href: "/portfolio", label: "Portfolio", icon: Palette },
 ] as const;
 
 /**
- * Two jobs in one app: writing documents, and running the site those documents
- * feed. The nav is the seam — everything from `/portfolio` down is the CMS.
+ * Three things this app does: write documents, keep the career library they're
+ * assembled from, and run the site that library feeds. Everything portfolio-
+ * shaped lives one level down, under `/portfolio`.
  */
 export const AppNav = () => {
 	const pathname = usePathname();
@@ -32,17 +25,8 @@ export const AppNav = () => {
 		<nav className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-sm">
 			<div className="mx-auto flex w-full max-w-5xl items-center gap-1 px-6 py-2">
 				{LINKS.map(({ href, label, icon: Icon }) => {
-					// `/portfolio` is a prefix of its children, so only the longest
-					// matching link lights up.
 					const active =
-						pathname === href ||
-						(href !== "/" &&
-							pathname.startsWith(href) &&
-							!LINKS.some(
-								(other) =>
-									other.href.length > href.length &&
-									pathname.startsWith(other.href),
-							));
+						href === "/" ? pathname === href : pathname.startsWith(href);
 
 					return (
 						<Link

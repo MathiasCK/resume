@@ -4,11 +4,11 @@ import { rpc } from "#rpc";
 import { SiteEditor } from "~/components/cms/site-editor";
 import { PageShell } from "~/components/page-shell";
 
-const TITLE = "Site";
+const TITLE = "Settings";
 const DESCRIPTION =
-	"What the portfolio shows and in what order. Saving publishes straight to the live site.";
+	"Who the site is about, which CV it hands out, and how it behaves. Saving publishes straight to the live site.";
 
-export const SitePageSkeleton = () => (
+export const SettingsPageSkeleton = () => (
 	<PageShell title={TITLE} description={DESCRIPTION}>
 		<div className="grid gap-5">
 			{[0, 1, 2, 3].map((key) => (
@@ -18,7 +18,7 @@ export const SitePageSkeleton = () => (
 	</PageShell>
 );
 
-const UnsuspendedSitePage = async () => {
+const UnsuspendedSettingsPage = async () => {
 	const [settings, publishable] = await Promise.all([
 		rpc.site.get(),
 		rpc.site.publishable(),
@@ -31,8 +31,8 @@ const UnsuspendedSitePage = async () => {
 	);
 };
 
-export const SitePage: typeof UnsuspendedSitePage = async () => (
-	<Suspense fallback={<SitePageSkeleton />}>
-		<UnsuspendedSitePage />
+export const SettingsPage: typeof UnsuspendedSettingsPage = async () => (
+	<Suspense fallback={<SettingsPageSkeleton />}>
+		<UnsuspendedSettingsPage />
 	</Suspense>
 );

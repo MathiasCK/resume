@@ -6,7 +6,7 @@ import { PageShell } from "~/components/page-shell";
 
 const TITLE = "Translations";
 const DESCRIPTION =
-	"Every word on the portfolio that isn't read off a CV, in both languages.";
+	"Every word on the portfolio that isn't career data, in both languages. Career data lives in the Library.";
 
 export const TranslationsPageSkeleton = () => (
 	<PageShell title={TITLE} description={DESCRIPTION}>

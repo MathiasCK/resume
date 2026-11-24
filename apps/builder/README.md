@@ -19,17 +19,28 @@ A self-hosted CV and cover letter builder — the thing you stop paying resume.i
 ```
 apps/builder/
 ├── app/
+│   ├── (app)/                # 🧭 the signed-in shell — AppNav, no URL segment
+│   │   ├── page.tsx          #    /          Documents
+│   │   ├── library/          #    /library   the career library
+│   │   └── portfolio/        #    /portfolio + its own sub-nav
+│   │       ├── layout.tsx    #    PortfolioNav: Settings · Translations · Projects
+│   │       ├── page.tsx      #    /portfolio/
+│   │       ├── translations/
+│   │       └── projects/
 │   ├── api/
 │   │   ├── ai/               # 🤖 rewrite (one-shot) + cover-letter (streamed)
 │   │   ├── photo/            # 🖼️  multipart upload → Vercel Blob
 │   │   ├── auth/[...all]/    # 🔑 Better Auth
+│   │   ├── public/           # 🌍 the portfolio's feed + the CV render (no session)
 │   │   └── srpc/[[...srpc]]/ # 🔌 srpc over HTTP
-│   ├── editor/[id]/          # ✏️  the editor route
-│   ├── sign-in/
+│   ├── editor/[id]/          # ✏️  the editor — outside (app), it owns the window
+│   ├── sign-in/              #    also outside: nothing to navigate to yet
 │   ├── layout.tsx            # fonts, providers, toaster
 │   ├── providers.tsx         # QueryClient → next-themes → Jotai
 │   └── globals.css           # 🎨 imports @resume/ui/theme.css, adds @source
 ├── components/
+│   ├── cms/                  # the portfolio's editors: settings, translations,
+│   │                         #   projects, library
 │   ├── editor/               # the form side: sections, fields, AI buttons, dnd
 │   ├── pdf/                  # 📄 the preview panel (templates → @resume/pdf)
 │   └── pages/                # one component per route (page.tsx is a re-export)
@@ -38,16 +49,17 @@ apps/builder/
 │   ├── rpc.client.ts         # HTTP caller (client components)
 │   ├── rpc.server.ts         # in-process caller (server components)
 │   └── srpc.ts               # context + requireUser
-├── hooks/                    # TanStack mutations, editor atoms, AI calls
+├── hooks/                    # TanStack mutations, editor atoms, autosave, AI
 ├── lib/
 │   ├── db/                   # 🗄️  Drizzle schema + Neon client
-│   ├── accents.ts            # 🎨 the six accent palettes
-│   ├── ai.ts                 # model id + prompts (server-only)
 │   ├── auth.ts               # Better Auth
 │   ├── env.ts                # ✅ env validation
-│   └── schemas.ts            # 🧬 the document model (zod) — the source of truth
+│   ├── resolve-document.ts   # 🔗 fills in a CV's library references
+│   └── revalidate.ts         # ♻️  drops this app's caches, then the site's
 ├── public/fonts/             # Inter, embedded into every PDF
-├── scripts/create-user.ts    # seed an account
+├── scripts/
+│   ├── create-user.ts        # seed an account
+│   └── seed-cms.ts           # import the portfolio's bundled copy
 ├── drizzle.config.ts
 └── proxy.ts                  # 🔒 cookie-level auth gate
 ```
