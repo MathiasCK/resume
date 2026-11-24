@@ -22,7 +22,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@resume/ui/tabs";
 import { Textarea } from "@resume/ui/textarea";
 import { move } from "@resume/utils";
 import { Plus, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { rpc } from "#rpc";
@@ -400,18 +399,24 @@ const EntryFields = ({
 const EntryCard = ({
 	entry,
 	handle,
+	onSaved,
 	onRemoved,
 }: {
 	entry: StoredLibraryEntry;
 	handle: React.ReactNode;
+	onSaved: (content: LibraryContent) => void;
 	onRemoved: () => void;
 }) => {
 	const [content, setContent] = useState(entry.content);
 	const [removing, startRemoving] = useTransition();
 
-	const saveState = useAutosave(content, (next: LibraryContent) =>
-		rpc.library.update({ id: entry.id, content: next }),
-	);
+	// What was saved goes back into the list above, not just the database: the
+	// tab this card sits in unmounts when you switch away, and it remounts from
+	// that list.
+	const saveState = useAutosave(content, async (next: LibraryContent) => {
+		await rpc.library.update({ id: entry.id, content: next });
+		onSaved(next);
+	});
 
 	const remove = () =>
 		startRemoving(async () => {
@@ -462,34 +467,41 @@ const EntryCard = ({
 
 const KindPanel = ({
 	kind,
-	entries,
+	rows,
+	onRows,
 }: {
 	kind: LibraryKind;
-	entries: StoredLibraryEntry[];
+	rows: StoredLibraryEntry[];
+	onRows: (
+		update: (current: StoredLibraryEntry[]) => StoredLibraryEntry[],
+	) => void;
 }) => {
-	const [rows, setRows] = useState(entries);
 	const [creating, startCreating] = useTransition();
-	const router = useRouter();
 
 	const add = () =>
 		startCreating(async () => {
 			try {
-				await rpc.library.create({ kind });
-				router.refresh();
+				// Appended from what `create` returns rather than re-fetched: the
+				// list is client state, so a server refresh would hand down props
+				// nothing is listening to any more.
+				const entry = await rpc.library.create({ kind });
+
+				onRows((current) => [...current, entry]);
 			} catch {
 				toast.error("Could not add an entry");
 			}
 		});
 
 	const reorder = async (from: number, to: number) => {
+		const previous = rows;
 		const next = move(rows, from, to);
 
-		setRows(next);
+		onRows(() => next);
 
 		try {
 			await rpc.library.reorder({ ids: next.map((row) => row.id) });
 		} catch {
-			setRows(rows);
+			onRows(() => previous);
 			toast.error("Could not save the order");
 		}
 	};
@@ -503,8 +515,15 @@ const KindPanel = ({
 							<EntryCard
 								entry={entry}
 								handle={handle}
+								onSaved={(content) =>
+									onRows((current) =>
+										current.map((row) =>
+											row.id === entry.id ? { ...row, content } : row,
+										),
+									)
+								}
 								onRemoved={() =>
-									setRows((current) =>
+									onRows((current) =>
 										current.filter((row) => row.id !== entry.id),
 									)
 								}
@@ -533,30 +552,51 @@ const KindPanel = ({
 	);
 };
 
+/**
+ * Every kind's rows are held here, above the tabs, rather than in each panel.
+ * Radix unmounts the inactive tab, so panel-local state would reset to the
+ * server props every time you switched away and back — losing anything added
+ * since the page loaded.
+ */
 export const LibraryEditor = ({
 	entries,
 }: {
 	entries: StoredLibraryEntry[];
-}) => (
-	<Tabs defaultValue={LIBRARY_KINDS[0]}>
-		<TabsList>
-			{LIBRARY_KINDS.map((kind) => (
-				<TabsTrigger key={kind} value={kind}>
-					{KIND_LABELS[kind]}
-				</TabsTrigger>
-			))}
-		</TabsList>
+}) => {
+	const [rows, setRows] = useState(entries);
 
-		{LIBRARY_KINDS.map((kind) => (
-			<TabsContent key={kind} value={kind}>
-				{/* Keyed by kind so switching tabs remounts with that kind's rows
-				    rather than carrying the previous panel's local state over. */}
-				<KindPanel
-					key={kind}
-					kind={kind}
-					entries={entries.filter((entry) => entry.kind === kind)}
-				/>
-			</TabsContent>
-		))}
-	</Tabs>
-);
+	// Order only matters within a kind — every read filters by one — so a kind's
+	// rows are replaced wholesale and the rest are left where they are. The
+	// slicing happens inside the updater so a save that lands late can't write
+	// back over a list that has moved on.
+	const setKindRows = (
+		kind: LibraryKind,
+		update: (current: StoredLibraryEntry[]) => StoredLibraryEntry[],
+	) =>
+		setRows((current) => [
+			...current.filter((row) => row.kind !== kind),
+			...update(current.filter((row) => row.kind === kind)),
+		]);
+
+	return (
+		<Tabs defaultValue={LIBRARY_KINDS[0]}>
+			<TabsList>
+				{LIBRARY_KINDS.map((kind) => (
+					<TabsTrigger key={kind} value={kind}>
+						{KIND_LABELS[kind]}
+					</TabsTrigger>
+				))}
+			</TabsList>
+
+			{LIBRARY_KINDS.map((kind) => (
+				<TabsContent key={kind} value={kind}>
+					<KindPanel
+						kind={kind}
+						rows={rows.filter((row) => row.kind === kind)}
+						onRows={(update) => setKindRows(kind, update)}
+					/>
+				</TabsContent>
+			))}
+		</Tabs>
+	);
+};

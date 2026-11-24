@@ -10,7 +10,6 @@ import { Switch } from "@resume/ui/switch";
 import { Textarea } from "@resume/ui/textarea";
 import { move } from "@resume/utils";
 import { Plus, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { rpc } from "#rpc";
@@ -69,10 +68,12 @@ const LocalizedField = ({
 const ProjectCard = ({
 	project,
 	handle,
+	onSaved,
 	onRemoved,
 }: {
 	project: StoredProject;
 	handle: React.ReactNode;
+	onSaved: (next: Partial<StoredProject>) => void;
 	onRemoved: () => void;
 }) => {
 	const [content, setContent] = useState(project.content);
@@ -80,10 +81,12 @@ const ProjectCard = ({
 	const [removing, startRemoving] = useTransition();
 
 	// Same contract as the document editor: type freely, the row is written
-	// once you stop.
-	const saveState = useAutosave(content, (next: ProjectContent) =>
-		rpc.projects.update({ id: project.id, content: next }),
-	);
+	// once you stop — and what was written goes back into the list above, so
+	// the card and the list never disagree.
+	const saveState = useAutosave(content, async (next: ProjectContent) => {
+		await rpc.projects.update({ id: project.id, content: next });
+		onSaved({ content: next });
+	});
 
 	const edit = (next: Partial<ProjectContent>) =>
 		setContent((current) => ({ ...current, ...next }));
@@ -93,6 +96,7 @@ const ProjectCard = ({
 
 		try {
 			await rpc.projects.update({ id: project.id, live: next });
+			onSaved({ live: next });
 			toast.success(next ? "Project is live" : "Project hidden");
 		} catch {
 			setLive(!next);
@@ -216,19 +220,23 @@ const ProjectCard = ({
 export const ProjectsEditor = ({ projects }: { projects: StoredProject[] }) => {
 	const [rows, setRows] = useState(projects);
 	const [creating, startCreating] = useTransition();
-	const router = useRouter();
 
+	// Appended from what `create` returns rather than re-fetched: this list is
+	// local state seeded from props, so a server refresh would hand down a new
+	// `projects` that `useState` has already stopped listening to.
 	const add = () =>
 		startCreating(async () => {
 			try {
-				await rpc.projects.create();
-				router.refresh();
+				const created = await rpc.projects.create();
+
+				setRows((current) => [...current, created]);
 			} catch {
 				toast.error("Could not add a project");
 			}
 		});
 
 	const reorder = async (from: number, to: number) => {
+		const previous = rows;
 		const next = move(rows, from, to);
 
 		setRows(next);
@@ -236,7 +244,7 @@ export const ProjectsEditor = ({ projects }: { projects: StoredProject[] }) => {
 		try {
 			await rpc.projects.reorder({ ids: next.map((row) => row.id) });
 		} catch {
-			setRows(rows);
+			setRows(previous);
 			toast.error("Could not save the order");
 		}
 	};
@@ -250,6 +258,13 @@ export const ProjectsEditor = ({ projects }: { projects: StoredProject[] }) => {
 							<ProjectCard
 								project={project}
 								handle={handle}
+								onSaved={(next) =>
+									setRows((current) =>
+										current.map((row) =>
+											row.id === project.id ? { ...row, ...next } : row,
+										),
+									)
+								}
 								onRemoved={() =>
 									setRows((current) =>
 										current.filter((row) => row.id !== project.id),

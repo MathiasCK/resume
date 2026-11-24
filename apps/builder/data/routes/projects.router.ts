@@ -59,14 +59,17 @@ export const projectsRouter = s.router({
 			.from(project)
 			.where(eq(project.userId, userId));
 
+		// The whole row, not just its id: the editor appends what comes back
+		// straight into its list, so adding a project is one round trip and the
+		// new card is ready to fill in.
 		const [row] = await db
 			.insert(project)
 			.values({ userId, content: emptyProject(), sortIndex: next })
-			.returning({ id: project.id });
+			.returning();
 
 		await revalidateContent();
 
-		return row;
+		return parseRow(row);
 	},
 
 	update: async (

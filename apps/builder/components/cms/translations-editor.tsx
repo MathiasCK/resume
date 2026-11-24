@@ -116,7 +116,11 @@ const KeyField = ({
 const sortByKey = (entries: MessageEntry[]) =>
 	[...entries].sort((a, b) => a.key.localeCompare(b.key));
 
-export const CopyEditor = ({ entries }: { entries: MessageEntry[] }) => {
+export const TranslationsEditor = ({
+	entries,
+}: {
+	entries: MessageEntry[];
+}) => {
 	const [rows, setRows] = useState(entries);
 	const [query, setQuery] = useState("");
 	const [newKey, setNewKey] = useState("");

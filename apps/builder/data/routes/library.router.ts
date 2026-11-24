@@ -57,6 +57,9 @@ export const libraryRouter = s.router({
 				and(eq(libraryEntry.userId, userId), eq(libraryEntry.kind, parsedKind)),
 			);
 
+		// The whole row, not just its id: the editor appends what comes back
+		// straight into its list, so adding an entry is one round trip and the
+		// new card is ready to type into.
 		const [row] = await db
 			.insert(libraryEntry)
 			.values({
@@ -65,9 +68,9 @@ export const libraryRouter = s.router({
 				sortIndex: next,
 				content: emptyLibraryEntry(parsedKind),
 			})
-			.returning({ id: libraryEntry.id });
+			.returning();
 
-		return row;
+		return parseRow(row);
 	},
 
 	update: async (

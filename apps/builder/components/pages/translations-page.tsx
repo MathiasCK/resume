@@ -1,14 +1,14 @@
 import { Skeleton } from "@resume/ui/skeleton";
 import { Suspense } from "react";
 import { rpc } from "#rpc";
-import { CopyEditor } from "~/components/cms/copy-editor";
+import { TranslationsEditor } from "~/components/cms/translations-editor";
 import { PageShell } from "~/components/page-shell";
 
-const TITLE = "Copy";
+const TITLE = "Translations";
 const DESCRIPTION =
 	"Every word on the portfolio that isn't read off a CV, in both languages.";
 
-export const CopyPageSkeleton = () => (
+export const TranslationsPageSkeleton = () => (
 	<PageShell title={TITLE} description={DESCRIPTION}>
 		<div className="grid gap-3">
 			<Skeleton className="h-9" />
@@ -20,18 +20,19 @@ export const CopyPageSkeleton = () => (
 	</PageShell>
 );
 
-const UnsuspendedCopyPage = async () => {
+const UnsuspendedTranslationsPage = async () => {
 	const entries = await rpc.messages.entries();
 
 	return (
 		<PageShell title={TITLE} description={DESCRIPTION}>
-			<CopyEditor entries={entries} />
+			<TranslationsEditor entries={entries} />
 		</PageShell>
 	);
 };
 
-export const CopyPage: typeof UnsuspendedCopyPage = async () => (
-	<Suspense fallback={<CopyPageSkeleton />}>
-		<UnsuspendedCopyPage />
-	</Suspense>
-);
+export const TranslationsPage: typeof UnsuspendedTranslationsPage =
+	async () => (
+		<Suspense fallback={<TranslationsPageSkeleton />}>
+			<UnsuspendedTranslationsPage />
+		</Suspense>
+	);

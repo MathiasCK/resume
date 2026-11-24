@@ -17,7 +17,7 @@ const LINKS = [
 	{ href: "/", label: "Documents", icon: FileText },
 	{ href: "/library", label: "Library", icon: Library },
 	{ href: "/portfolio", label: "Site", icon: SlidersHorizontal },
-	{ href: "/portfolio/copy", label: "Copy", icon: Languages },
+	{ href: "/portfolio/translations", label: "Translations", icon: Languages },
 	{ href: "/portfolio/projects", label: "Projects", icon: FolderGit2 },
 ] as const;
 
