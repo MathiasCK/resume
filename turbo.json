@@ -16,10 +16,21 @@
 				"BETTER_AUTH_URL",
 				"AI_GATEWAY_API_KEY",
 				"AI_GATEWAY_MODEL",
+				"PORTFOLIO_URL",
+				"REVALIDATE_SECRET",
 				"VERCEL_OIDC_TOKEN",
 				"VERCEL_ENV",
 				"VERCEL_URL",
 				"VERCEL_PROJECT_PRODUCTION_URL"
+			]
+		},
+		"@resume/portfolio#build": {
+			"dependsOn": ["^build"],
+			"outputs": [".next/**", "!.next/cache/**"],
+			"env": [
+				"NEXT_PUBLIC_BUILDER_URL",
+				"REVALIDATE_SECRET",
+				"NODE_TLS_REJECT_UNAUTHORIZED"
 			]
 		},
 		"dev": {
@@ -35,10 +46,21 @@
 				"BETTER_AUTH_URL",
 				"AI_GATEWAY_API_KEY",
 				"AI_GATEWAY_MODEL",
+				"PORTFOLIO_URL",
+				"REVALIDATE_SECRET",
 				"VERCEL_OIDC_TOKEN",
 				"VERCEL_ENV",
 				"VERCEL_URL",
 				"VERCEL_PROJECT_PRODUCTION_URL"
+			]
+		},
+		"@resume/portfolio#dev": {
+			"cache": false,
+			"persistent": true,
+			"env": [
+				"NEXT_PUBLIC_BUILDER_URL",
+				"REVALIDATE_SECRET",
+				"NODE_TLS_REJECT_UNAUTHORIZED"
 			]
 		},
 		"typecheck": {

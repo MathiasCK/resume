@@ -71,9 +71,9 @@ GET {NEXT_PUBLIC_BUILDER_URL}/api/public/content/{locale}
 
 ### When the CMS can't be reached
 
-[`data/fallback/`](data/fallback) holds the content as it was when the build was cut, and [`lib/content.ts`](lib/content.ts) falls back to it on any failure — a builder mid-deploy, a sleeping database, a preview with no CMS behind it. It is the real page, not a placeholder, so an unreachable builder costs freshness rather than the site. It is also what a fresh environment serves before anything is seeded, which is what lets `bun run seed-cms` import *from* here instead of from a fixture that would immediately drift.
+[`getContent`](lib/content.ts) **throws**. There is no copy of the career data in this repo to fall back to, and that is deliberate: a silent fallback is indistinguishable from a working site, which is how a misconfigured `NEXT_PUBLIC_BUILDER_URL` went unnoticed while every content fetch 404'd and the page served build-time content instead. A failed build is loud; a quietly wrong page is not.
 
-The merge is per-field: a message key nobody has translated still renders the words that shipped, and an empty library list means "nothing entered yet" rather than "this person has no education".
+UI copy is the one exception. [`messages/*.json`](messages) ship with the build and the CMS catalog is merged *over* them, so a key added in code renders before anyone translates it. Those are labels and headings — never career data.
 
 ### Staying fresh
 

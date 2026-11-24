@@ -118,9 +118,12 @@ export const GET = async (
 
 	return Response.json(payload, {
 		headers: {
-			// The portfolio holds the real cache and is told when to drop it; this
-			// is a short backstop for anything else that asks.
-			"Cache-Control": "public, max-age=0, s-maxage=60",
+			// Deliberately uncached at the edge. The portfolio holds the only
+			// cache that matters and is told the moment it's stale — a CDN copy
+			// in front of this just means the regeneration triggered by a save
+			// can be served the very payload that save invalidated, and then
+			// cached on the portfolio until the *next* save.
+			"Cache-Control": "no-store",
 			"Cache-Tag": contentTag(locale),
 		},
 	});
