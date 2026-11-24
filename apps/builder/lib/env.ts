@@ -20,17 +20,15 @@ export const env = createEnv({
 			.min(1)
 			.default("anthropic/claude-sonnet-5.5")
 			.describe("Any id from https://ai-gateway.vercel.sh/v1/models"),
-		PORTFOLIO_URL: z
+		REVALIDATE_WORKER_URL: z
 			.url()
 			.optional()
-			.describe(
-				"Origin of the portfolio to bust the cache on after a CMS save",
-			),
-		REVALIDATE_SECRET: z
+			.describe("Origin of @resume/worker, which fans revalidation out"),
+		REVALIDATE_WORKER_SECRET: z
 			.string()
 			.min(1)
 			.optional()
-			.describe("Shared with the portfolio — must match on both sides"),
+			.describe("Shared with the worker — must match its WORKER_SECRET"),
 		VERCEL_OIDC_TOKEN: z.string().min(1).optional(),
 		VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
 		VERCEL_URL: z.string().min(1).optional(),

@@ -16,8 +16,8 @@
 				"BETTER_AUTH_URL",
 				"AI_GATEWAY_API_KEY",
 				"AI_GATEWAY_MODEL",
-				"PORTFOLIO_URL",
-				"REVALIDATE_SECRET",
+				"REVALIDATE_WORKER_URL",
+				"REVALIDATE_WORKER_SECRET",
 				"VERCEL_OIDC_TOKEN",
 				"VERCEL_ENV",
 				"VERCEL_URL",
@@ -46,8 +46,8 @@
 				"BETTER_AUTH_URL",
 				"AI_GATEWAY_API_KEY",
 				"AI_GATEWAY_MODEL",
-				"PORTFOLIO_URL",
-				"REVALIDATE_SECRET",
+				"REVALIDATE_WORKER_URL",
+				"REVALIDATE_WORKER_SECRET",
 				"VERCEL_OIDC_TOKEN",
 				"VERCEL_ENV",
 				"VERCEL_URL",
@@ -66,6 +66,13 @@
 		"typecheck": {
 			"dependsOn": ["^build"],
 			"inputs": ["$TURBO_DEFAULT$", "!**/*.tsbuildinfo"]
+		},
+		"@resume/worker#typecheck": {
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!**/*.tsbuildinfo"]
+		},
+		"@resume/worker#deploy": {
+			"cache": false
 		}
 	}
 }

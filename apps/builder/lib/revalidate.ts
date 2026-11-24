@@ -1,6 +1,7 @@
 import { LOCALES, type Locale } from "@resume/i18n";
-import { sendRevalidate } from "@resume/utils";
+import { tryCatch } from "@resume/utils";
 import { revalidateTag } from "next/cache";
+import { ofetch } from "ofetch";
 import {
 	contentTag,
 	LIBRARY_TAG,
@@ -12,50 +13,37 @@ import {
 import { env } from "~/lib/env";
 
 /**
- * Every CMS write funnels through here, and there are two caches to drop, not
- * one: the builder's own `unstable_cache` layers behind the public feed, and
- * the portfolio's cached copy of what that feed returned. Busting only the
- * second would have the site re-fetch and be handed the same stale payload.
- *
- * The outbound call is awaited but never throws: if the portfolio is
- * mid-deploy or no secret is configured, the save still succeeded and the
- * stale page simply lives out its cache.
- *
- * `locales` narrows the message catalogs that get dropped; settings and
- * projects are language-independent and always go.
+ * Drops this app's own caches behind the public feed, then hands the rest to
+ * [`@resume/worker`](../../worker): this app says what changed, the worker
+ * knows who cares and keeps retrying until they have heard it.
  */
 export const revalidateContent = async (locales: Locale[] = [...LOCALES]) => {
-	// The builder's own reads.
 	revalidateTag(settingTag(SITE_KEY), "max");
 	revalidateTag(PROJECTS_TAG, "max");
 	revalidateTag(LIBRARY_TAG, "max");
 
 	for (const locale of locales) revalidateTag(messagesTag(locale), "max");
 
-	// The portfolio's cached copy of the assembled payload. Always every
-	// language: settings and projects show up in both.
-	const contentTags = LOCALES.map(contentTag);
+	const tags = LOCALES.map(contentTag);
 
-	for (const tag of contentTags) revalidateTag(tag, "max");
-
-	// Loudly, not silently: without these the CMS looks like it saved and the
-	// site never changes, which is indistinguishable from a caching bug. The
-	// save itself still succeeded, so this warns rather than throws.
-	if (!env.PORTFOLIO_URL || !env.REVALIDATE_SECRET) {
+	if (!env.REVALIDATE_WORKER_URL || !env.REVALIDATE_WORKER_SECRET) {
 		console.warn(
-			"Saved, but the portfolio was not revalidated: " +
-				`${!env.PORTFOLIO_URL ? "PORTFOLIO_URL" : "REVALIDATE_SECRET"} is not set. ` +
-				"The site will update when its own cache lapses.",
+			"Saved, but nothing was revalidated: " +
+				`${env.REVALIDATE_WORKER_URL ? "REVALIDATE_WORKER_SECRET" : "REVALIDATE_WORKER_URL"} is not set.`,
 		);
 
 		return;
 	}
 
-	await sendRevalidate({
-		origin: env.PORTFOLIO_URL,
-		secret: env.REVALIDATE_SECRET,
-		tags: contentTags,
-		onError: (error) =>
-			console.error("Could not revalidate the portfolio", { error }),
-	});
+	const [, error] = await tryCatch(
+		ofetch(new URL("/revalidate", env.REVALIDATE_WORKER_URL).toString(), {
+			method: "POST",
+			body: { tags },
+			headers: { Authorization: `Bearer ${env.REVALIDATE_WORKER_SECRET}` },
+		}),
+	);
+
+	if (error) {
+		console.error("Could not reach the revalidation worker", { tags, error });
+	}
 };

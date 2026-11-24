@@ -26,32 +26,35 @@ Everything shared lives in `packages/`, consumed straight from source with no bu
 ```
 resume/
 ├── apps/
-│   ├── builder/              # 📄 @resume/builder — the editor
-│   │   ├── app/              #    routes: /, /editor/[id], /sign-in, /api/*
-│   │   ├── components/       #    editor/ · pdf/ (preview) · pages/
+│   ├── builder/              # 📄 @resume/builder — the editor *and* the CMS
+│   │   ├── app/              #    (app)/ shell · editor/[id] · sign-in · api/*
+│   │   ├── components/       #    cms/ · editor/ · pdf/ (preview) · pages/
 │   │   ├── data/             #    srpc routers + client/server callers
-│   │   ├── hooks/            #    TanStack mutations, editor atoms, AI calls
-│   │   ├── lib/              #    db (Drizzle/Neon) · auth · env · ai
+│   │   ├── hooks/            #    TanStack mutations, editor atoms, autosave
+│   │   ├── lib/              #    db (Drizzle/Neon) · auth · env · revalidate
 │   │   ├── public/fonts/     #    Inter, embedded into every PDF
-│   │   ├── scripts/          #    create-user
+│   │   ├── scripts/          #    create-user · seed-cms
 │   │   └── …                 #    see apps/builder/README.md
 │   │
-│   └── portfolio/            # ✨ @resume/portfolio — the personal site
-│       ├── app/              #    /[locale], /api/cv/[locale]/[slug] → PDF
-│       ├── components/       #    sections/ · ui/ (GSAP primitives) · pages/
-│       ├── data/             #    placeholder CV per locale + addresses
-│       ├── messages/         #    en.json · no.json — all readable copy
-│       ├── i18n/request.ts   #    next-intl catalog loader
-│       ├── lib/gsap.ts       #    plugin registration + reduced-motion gate
-│       ├── public/fonts/     #    Inter, embedded into every PDF
-│       └── …                 #    see apps/portfolio/README.md
+│   ├── portfolio/            # ✨ @resume/portfolio — the personal site
+│   │   ├── app/              #    /[locale] · /api/revalidate
+│   │   ├── components/       #    sections/ · ui/ (GSAP primitives) · pages/
+│   │   ├── messages/         #    en.json · no.json — UI copy, CMS merges over
+│   │   ├── i18n/request.ts   #    next-intl catalog loader
+│   │   ├── lib/content.ts    #    the CMS feed, cached by tag
+│   │   └── …                 #    see apps/portfolio/README.md
+│   │
+│   └── worker/               # ⚡ @resume/worker — the revalidation hub
+│       ├── src/index.ts      #    POST /revalidate → queue → fan out, retried
+│       ├── wrangler.jsonc    #    Cloudflare config + queue bindings
+│       └── …                 #    see apps/worker/README.md
 │
 ├── packages/
 │   ├── i18n/                 # 🌍 @resume/i18n — locales, next-intl, proxy helpers
 │   ├── schemas/              # 🧬 @resume/schemas — the document shape (zod)
 │   ├── pdf/                  # 🖨️  @resume/pdf — the printed templates
 │   ├── ui/                   # 🎨 @resume/ui — theme.css + shadcn primitives
-│   └── utils/                # 🧰 @resume/utils — tryCatch, cn, formatting
+│   └── utils/                # 🧰 @resume/utils — tryCatch, cn, formatting, messages
 │
 ├── package.json              # 🧰 Root workspace + Turbo scripts
 ├── turbo.json                # ⚙️  Turborepo task pipeline
