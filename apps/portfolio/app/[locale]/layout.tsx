@@ -32,10 +32,12 @@ const LocaleLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
 	const { messages } = await getContent(locale);
 
 	return (
+		// `dark` is on the server-rendered markup, not left to next-themes to
+		// add after hydration — the theme is fixed, so there is nothing to
+		// resolve and nothing should flash light on the way there.
 		<html
 			lang={locale}
-			suppressHydrationWarning
-			className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+			className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
 		>
 			<body className="flex min-h-full flex-col">
 				<NextIntlClientProvider locale={locale} messages={messages}>

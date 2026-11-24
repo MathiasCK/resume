@@ -1,6 +1,5 @@
 "use client";
 
-import { ThemeToggle } from "@resume/ui/theme-toggle";
 import { cn } from "@resume/utils";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -89,7 +88,6 @@ export const SiteHeader = ({
 
 				<div className="flex items-center gap-1.5">
 					<LocaleSwitcher />
-					<ThemeToggle />
 					<DownloadCv url={cvUrl} />
 				</div>
 			</div>

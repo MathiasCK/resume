@@ -5,6 +5,9 @@
 @layer base {
 	html {
 		scroll-behavior: smooth;
+		/* The site is dark-only, so native UI — scrollbars, form controls, the
+		   overscroll gutter — should be too. */
+		color-scheme: dark;
 	}
 
 	/**
