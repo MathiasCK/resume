@@ -12,8 +12,7 @@ export const Skills = async ({
 	index: string;
 }) => {
 	const t = await getTranslations({ locale, namespace: "skills" });
-	const { resume } = await getContent(locale);
-	const skills = resume?.skills ?? [];
+	const { skills } = await getContent(locale);
 
 	return (
 		<Section id="skills" index={index} label={t("label")} title={t("title")}>

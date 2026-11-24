@@ -1,8 +1,10 @@
 /**
- * Imports the portfolio's bundled content into the CMS — the message catalogs,
- * the social links, and the sections in their current order. Run it once per
- * environment to get from "the site renders from its fallback" to "the site
- * renders from the database".
+ * Imports the portfolio's bundled content into the CMS — the message catalogs
+ * and the profile. Run it once per environment to get from "the site renders
+ * from its fallback" to "the site renders from the database".
+ *
+ * Career data (roles, skills, links, hobbies) is not seeded: it belongs in the
+ * Library, typed in once, in both languages.
  *
  * Safe to re-run: messages are upserted key by key, so anything already edited
  * in the CMS is overwritten back to what shipped, and anything added in the
@@ -67,25 +69,29 @@ const seedSite = async () => {
 		.from(setting)
 		.where(eq(setting.key, SITE_KEY));
 
-	if (existing && onlyMissing) {
+	const current = existing ? siteSettingsSchema.parse(existing.value) : null;
+
+	// `--only-missing` still fills a blank profile: it was added after the
+	// first seed ran, so an existing row is "already there" but nameless.
+	if (current && onlyMissing && current.profile.firstName) {
 		console.log("  site settings already exist — left alone");
 
 		return;
 	}
 
-	// Read off the portfolio's own fallback rather than retyped here, so the
-	// seed can never disagree with what the site renders without a database.
-	const { socials } = (await import(portfolio("data/fallback/site.ts"))) as {
-		socials: readonly { label: string; href: string }[];
-	};
+	const { resume } = (await import(
+		portfolio("data/fallback/resume.en.ts")
+	)) as { resume: { profile: Record<string, string> } };
+	const { profile } = resume;
 
 	const value = siteSettingsSchema.parse({
-		...emptySite(),
-		socials: socials.map((social, index) => ({
-			id: `social-${index}`,
-			label: social.label,
-			url: social.href,
-		})),
+		...(current ?? emptySite()),
+		profile: {
+			firstName: profile.firstName,
+			lastName: profile.lastName,
+			email: profile.email,
+			location: { en: profile.location, no: profile.location },
+		},
 	});
 
 	await db
@@ -96,7 +102,9 @@ const seedSite = async () => {
 			set: { value, updatedAt: new Date() },
 		});
 
-	console.log(`  site settings: ${value.socials.length} links`);
+	console.log(
+		`  site settings: ${value.profile.firstName} ${value.profile.lastName}`,
+	);
 };
 
 const main = async () => {
@@ -118,7 +126,7 @@ const main = async () => {
 	await seedSite();
 
 	console.log(
-		`\nDone — ${keys} message rows. Publish a CV under Site and the portfolio is live off the database.`,
+		`\nDone — ${keys} message rows. Fill in the Library and the portfolio renders it; pick a CV under Site for the download button.`,
 	);
 };
 

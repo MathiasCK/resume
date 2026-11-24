@@ -42,6 +42,7 @@ type ListKey =
 	| "education"
 	| "skills"
 	| "languages"
+	| "hobbies"
 	| "links"
 	| "references";
 

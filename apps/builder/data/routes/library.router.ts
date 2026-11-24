@@ -10,6 +10,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { requireUser, s } from "~/data/srpc";
 import { db } from "~/lib/db";
 import { libraryEntry } from "~/lib/db/schema";
+import { revalidateContent } from "~/lib/revalidate";
 
 const notFound = () => new SRPCError("Library entry not found", "NOT_FOUND");
 
@@ -19,9 +20,12 @@ const parseRow = <T extends { content: unknown }>(row: T) => ({
 });
 
 /**
- * The library never touches the portfolio directly — it feeds documents, and a
- * document feeds the site. So nothing here revalidates: picking an entry into
- * a CV is a document edit, and publishing that CV is what the site sees.
+ * The library *is* the portfolio's content — the page renders straight off it,
+ * and CV documents are assembled from it rather than the other way round. So
+ * every write here revalidates the site, exactly like the other CMS routers.
+ *
+ * Picking an entry into a CV copies it, so a document that already quoted an
+ * entry is deliberately left alone when that entry later changes.
  */
 export const libraryRouter = s.router({
 	/** Everything, or one kind — the picker asks for the kind it is filling. */
@@ -70,6 +74,8 @@ export const libraryRouter = s.router({
 			})
 			.returning();
 
+		await revalidateContent();
+
 		return parseRow(row);
 	},
 
@@ -90,6 +96,8 @@ export const libraryRouter = s.router({
 
 		if (!updated) throw notFound();
 
+		await revalidateContent();
+
 		return updated;
 	},
 
@@ -99,6 +107,8 @@ export const libraryRouter = s.router({
 		await db
 			.delete(libraryEntry)
 			.where(and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId)));
+
+		await revalidateContent();
 	},
 
 	reorder: async (ctx, { ids }: { ids: string[] }) => {
@@ -112,6 +122,8 @@ export const libraryRouter = s.router({
 					.where(and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId))),
 			),
 		);
+
+		await revalidateContent();
 	},
 });
 

@@ -11,7 +11,8 @@
 		"contact": "Contact",
 		"home": "Back to top",
 		"background": "Background",
-		"projects": "Projects"
+		"projects": "Projects",
+		"hobbies": "Hobbies"
 	},
 	"common": {
 		"language": "Language",
@@ -70,6 +71,10 @@
 		"title": "Studied and spoken",
 		"education": "Education",
 		"languages": "Languages"
+	},
+	"hobbies": {
+		"label": "Hobbies",
+		"title": "Away from the screen"
 	},
 	"contact": {
 		"label": "Contact",

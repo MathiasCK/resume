@@ -47,13 +47,32 @@ export const getContent = async (locale: Locale): Promise<Content> => {
 		return fallback;
 	}
 
+	const site = content.site ?? fallback.site;
+
+	// An empty library means nothing has been entered yet, not that the career
+	// is empty — so each list falls back to what shipped with the build rather
+	// than rendering a blank section.
 	return {
 		...content,
 		// The CMS catalog is an override, not a replacement: a key nobody has
 		// translated yet still renders the words that shipped with the build.
 		messages: mergeMessages(fallback.messages, content.messages),
-		resume: content.resume ?? fallback.resume,
+		experience: content.experience.length
+			? content.experience
+			: fallback.experience,
+		education: content.education.length
+			? content.education
+			: fallback.education,
+		skills: content.skills.length ? content.skills : fallback.skills,
+		languages: content.languages.length
+			? content.languages
+			: fallback.languages,
+		hobbies: content.hobbies.length ? content.hobbies : fallback.hobbies,
+		links: content.links.length ? content.links : fallback.links,
 		cvUrl: content.cvUrl ?? fallback.cvUrl,
-		site: content.site ?? fallback.site,
+		site: {
+			...site,
+			profile: site.profile.firstName ? site.profile : fallback.site.profile,
+		},
 	};
 };

@@ -10,8 +10,8 @@ A self-hosted CV and cover letter builder — the thing you stop paying resume.i
 - **Matching accents** — six muted accent colours drive the section headings, hairlines, bullets and the photo ring on the CV, and the header rule, headline and subject line on the cover letter. Body text stays near-black, so the page still reads as a professional document and prints fine in greyscale.
 - **AI writing help** ([Vercel AI SDK](https://ai-sdk.dev) via [AI Gateway](https://vercel.com/docs/ai-gateway)) — rewrite a bullet, tighten a summary, polish a paragraph; or paste a job ad and draft a whole cover letter grounded in one of your own CVs. The draft lands in an editable box, never straight into the document, and every prompt forbids inventing employers, dates or metrics.
 - **Many documents** — duplicate a CV to tailor it per application; CVs and cover letters live side by side.
-- **A career library** — the jobs, degrees, skill groups, languages, links and references you keep reusing, written once in both languages and picked into whichever CV should mention them. Picking copies a snapshot into the document, so tailoring one application never rewrites every other CV; the entry it came from is remembered so the picker can say "already in".
-- **A CMS for the portfolio** — the [portfolio](../portfolio) reads everything it shows from here: which CV is published per language, every word on the page, the social links, which sections appear and in what order, and the case studies. Saving is live — no deploy, no second repo to keep in step.
+- **A career library** — the jobs, degrees, skill groups, languages, links and references you keep reusing, written once in both languages. This is the source of truth: the [portfolio](../portfolio) renders straight off it, and a CV is *assembled from* it by picking entries in. Picking copies a snapshot into the document, so tailoring one application never rewrites the website or any other CV.
+- **A CMS for the portfolio** — everything the site shows lives here: the library above, the profile it's about, every word on the page, the social links, which sections appear and in what order, the case studies, and which CV document the download button hands out. Saving is live — no deploy, no second repo to keep in step.
 - **Invite-only** — no public sign-up. Accounts are seeded from the CLI.
 
 ## 📁 Structure
@@ -178,7 +178,9 @@ Three tables back it: `message` (one row per key per language, flat, with the do
 
 Message values are stored flat but arrays survive the round trip as numeric segments — `hero.lines.0`, `about.stats.1.label` — so the editor stays one input per row while a paragraph can still be added or dropped by adding or deleting a key. [`flattenMessages` / `nestMessages`](../../packages/utils/src/messages.ts) are the pair.
 
-The portfolio never touches this database. It reads one endpoint, [`/api/public/content/[locale]`](app/api/public/content/[locale]/route.ts), which assembles the published CV, the catalog, the settings and the live projects into a single payload — one request rather than four, because the site needs all of it to render a page and four round trips would just be four chances for a partial render. Like the public CV render it has no session check: nothing in it isn't already on the page it feeds.
+The portfolio never touches this database. It reads one endpoint, [`/api/public/content/[locale]`](app/api/public/content/[locale]/route.ts), which assembles the library flattened into that language, the catalog, the settings and the live projects into a single payload — one request rather than four, because the site needs all of it to render a page and four round trips would just be four chances for a partial render. Like the public CV render it has no session check: nothing in it isn't already on the page it feeds.
+
+**The CV is downstream.** The page is rendered from the library, never from a document — a document is involved in exactly one way, as the file `cvUrl` points at. That direction is deliberate: a CV rewritten for one employer must not be able to change what the website says about you.
 
 ### Saving is live, and busts two caches
 
@@ -186,9 +188,11 @@ Every CMS write funnels through [`lib/revalidate.ts`](lib/revalidate.ts), which 
 
 The outbound call is awaited but never throws: if the portfolio is mid-deploy or no secret is configured, the save still succeeded and the stale page lives out its cache.
 
-### The library is copied in, not referenced
+### The library is copied into documents, not referenced
 
-A library entry is written in every language; a document is written in one, which it now records as `content.locale`. Picking flattens the entry into that language and gives it a fresh id, keeping `sourceId` as a breadcrumb. A copy rather than a live reference, because a CV written for one employer should be free to trim a bullet without that edit propagating everywhere.
+A library entry is written in every language; a document is written in one, which it records as `content.locale`. Picking flattens the entry into that language and gives it a fresh id, keeping `sourceId` as a breadcrumb. A copy rather than a live reference, because a CV written for one employer should be free to trim a bullet without that edit propagating everywhere.
+
+The page is the opposite: [`resolveLibrary`](../../packages/schemas/src/cms.ts) flattens the same entries for the portfolio but keeps each row's own id, because those are being *read* rather than picked — the id should be stable across languages and renders.
 
 `content.locale` also drives the PDF: section headings, month names and the references line now follow the document rather than defaulting to English.
 

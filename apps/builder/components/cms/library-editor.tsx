@@ -35,6 +35,7 @@ const KIND_LABELS: Record<LibraryKind, string> = {
 	education: "Education",
 	skill: "Skills",
 	language: "Languages",
+	hobby: "Hobbies",
 	link: "Links",
 	reference: "References",
 };
@@ -307,6 +308,18 @@ const EntryFields = ({
 						}
 					/>
 				</>
+			);
+		}
+
+		case "hobby": {
+			const { value } = entry;
+
+			return (
+				<LocalizedField
+					label="Hobby"
+					value={value.name}
+					onChange={(name) => onChange({ kind: "hobby", value: { name } })}
+				/>
 			);
 		}
 

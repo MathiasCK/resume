@@ -7,7 +7,6 @@ import {
 } from "@resume/schemas";
 import { resume as resumeEn } from "~/data/fallback/resume.en";
 import { resume as resumeNo } from "~/data/fallback/resume.no";
-import { socials } from "~/data/fallback/site";
 import en from "~/messages/en.json";
 import no from "~/messages/no.json";
 
@@ -26,17 +25,27 @@ const RESUMES = { en: resumeEn, no: resumeNo };
 export const fallbackFor = (
 	locale: Locale,
 ): PublicContent & { site: SiteSettings } => {
+	const resume = RESUMES[locale];
+
 	const content = publicContentSchema.parse({
 		locale,
-		resume: RESUMES[locale],
+		// The same four lists the library would supply, taken off the CV that
+		// shipped with the build.
+		experience: resume.experience,
+		education: resume.education,
+		skills: resume.skills,
+		languages: resume.languages,
+		hobbies: resume.hobbies,
+		links: resume.links,
 		messages: MESSAGES[locale],
 		site: {
 			...emptySite(),
-			socials: socials.map((social, index) => ({
-				id: `social-${index}`,
-				label: social.label,
-				url: social.href,
-			})),
+			profile: {
+				firstName: resume.profile.firstName,
+				lastName: resume.profile.lastName,
+				email: resume.profile.email,
+				location: { en: resume.profile.location, no: resume.profile.location },
+			},
 		},
 		projects: [],
 		cvUrl: null,

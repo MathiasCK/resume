@@ -4,6 +4,7 @@ import { LOCALE_LABELS, LOCALES, type Locale } from "@resume/i18n";
 import {
 	emptyEducation,
 	emptyExperience,
+	emptyHobby,
 	emptyLanguage,
 	emptyLink,
 	emptyReference,
@@ -31,8 +32,9 @@ import {
 } from "@resume/ui/select";
 import { Switch } from "@resume/ui/switch";
 import { Textarea } from "@resume/ui/textarea";
-import { move } from "@resume/utils";
-import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { cn, move } from "@resume/utils";
+import { ChevronDown, ChevronUp, Library, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import type { PropsWithChildren, ReactNode } from "react";
 import { AccentPicker } from "~/components/editor/accent-picker";
 import { AiButton } from "~/components/editor/ai-button";
@@ -46,28 +48,68 @@ import { PhotoPicker } from "~/components/editor/photo-picker";
 import { SortableList, SortableRow } from "~/components/editor/sortable-list";
 import { useResumeEditor } from "~/hooks/useEditor";
 
+/**
+ * An entry picked out of the library is shown, not edited: it belongs to the
+ * library, and this is one of possibly several CVs quoting it. A disabled
+ * `fieldset` is what enforces that — it covers every input nested inside it,
+ * including ones added later, so there is no per-field flag to forget.
+ *
+ * Removing it stays available: dropping a role from one CV says nothing about
+ * the library. The button sits outside the fieldset so it stays live.
+ */
 const EntryCard = ({
 	id,
+	sourceId,
 	onRemove,
 	children,
-}: PropsWithChildren<{ id: string; onRemove: () => void }>) => (
+}: PropsWithChildren<{
+	id: string;
+	sourceId?: string;
+	onRemove: () => void;
+}>) => (
 	<SortableRow id={id}>
 		{(handle) => (
-			<div className="rounded-lg border bg-card p-3">
-				<div className="mb-2 flex items-center justify-between">
+			<div
+				className={cn(
+					"rounded-lg border p-3",
+					sourceId ? "bg-muted/40" : "bg-card",
+				)}
+			>
+				<div className="mb-2 flex items-center gap-2">
 					{handle}
+
+					{sourceId && (
+						<span className="flex items-center gap-1.5 text-muted-foreground text-xs">
+							<Library className="size-3.5" />
+							From the Library
+							<Link
+								href="/library"
+								className="underline underline-offset-2 hover:text-foreground"
+							>
+								edit there
+							</Link>
+						</span>
+					)}
+
 					<Button
 						type="button"
 						size="icon"
 						variant="ghost"
-						className="size-7 text-muted-foreground hover:text-destructive"
+						className="ml-auto size-7 text-muted-foreground hover:text-destructive"
 						onClick={onRemove}
 						aria-label="Remove entry"
 					>
 						<Trash2 className="size-4" />
 					</Button>
 				</div>
-				<div className="grid gap-3">{children}</div>
+
+				{sourceId ? (
+					<fieldset disabled className="grid gap-3 opacity-75">
+						{children}
+					</fieldset>
+				) : (
+					<div className="grid gap-3">{children}</div>
+				)}
 			</div>
 		)}
 	</SortableRow>
@@ -148,6 +190,7 @@ export const ResumeEditor = () => {
 			| "education"
 			| "skills"
 			| "languages"
+			| "hobbies"
 			| "links"
 			| "references",
 	>(
@@ -187,6 +230,7 @@ export const ResumeEditor = () => {
 						<EntryCard
 							key={entry.id}
 							id={entry.id}
+							sourceId={entry.sourceId}
 							onRemove={() => removeItem("experience", entry.id)}
 						>
 							<div className="grid gap-3 sm:grid-cols-2">
@@ -339,6 +383,7 @@ export const ResumeEditor = () => {
 						<EntryCard
 							key={entry.id}
 							id={entry.id}
+							sourceId={entry.sourceId}
 							onRemove={() => removeItem("education", entry.id)}
 						>
 							<div className="grid gap-3 sm:grid-cols-2">
@@ -410,6 +455,7 @@ export const ResumeEditor = () => {
 						<EntryCard
 							key={group.id}
 							id={group.id}
+							sourceId={group.sourceId}
 							onRemove={() => removeItem("skills", group.id)}
 						>
 							<TextField
@@ -459,6 +505,7 @@ export const ResumeEditor = () => {
 						<EntryCard
 							key={language.id}
 							id={language.id}
+							sourceId={language.sourceId}
 							onRemove={() => removeItem("languages", language.id)}
 						>
 							<div className="grid gap-3 sm:grid-cols-2">
@@ -503,6 +550,7 @@ export const ResumeEditor = () => {
 						<EntryCard
 							key={link.id}
 							id={link.id}
+							sourceId={link.sourceId}
 							onRemove={() => removeItem("links", link.id)}
 						>
 							<div className="grid gap-3 sm:grid-cols-2">
@@ -530,25 +578,34 @@ export const ResumeEditor = () => {
 		),
 
 		hobbies: (
-			<SectionCard section="hobbies" onMove={moveSection}>
-				<TextField
-					label="Hobbies"
-					placeholder="Climbing, chess, baking"
-					hint={
-						<span className="text-muted-foreground text-xs">
-							comma separated
-						</span>
-					}
-					value={content.hobbies.join(", ")}
-					onChange={(event) =>
-						patch({
-							hobbies: event.target.value
-								.split(",")
-								.map((hobby) => hobby.trim())
-								.filter(Boolean),
-						})
-					}
-				/>
+			<SectionCard
+				section="hobbies"
+				library={picker("hobby", "hobbies")}
+				onAdd={() => addItem("hobbies", emptyHobby())}
+				onMove={moveSection}
+			>
+				<SortableList
+					items={content.hobbies}
+					onMove={(from, to) => moveItem("hobbies", from, to)}
+				>
+					{(hobby) => (
+						<EntryCard
+							key={hobby.id}
+							id={hobby.id}
+							sourceId={hobby.sourceId}
+							onRemove={() => removeItem("hobbies", hobby.id)}
+						>
+							<TextField
+								label="Hobby"
+								placeholder="Bouldering"
+								value={hobby.name}
+								onChange={(event) =>
+									updateItem("hobbies", hobby.id, { name: event.target.value })
+								}
+							/>
+						</EntryCard>
+					)}
+				</SortableList>
 			</SectionCard>
 		),
 
@@ -581,6 +638,7 @@ export const ResumeEditor = () => {
 							<EntryCard
 								key={reference.id}
 								id={reference.id}
+								sourceId={reference.sourceId}
 								onRemove={() => removeItem("references", reference.id)}
 							>
 								<div className="grid gap-3 sm:grid-cols-2">

@@ -97,6 +97,13 @@ export const linkSchema = z.object({
 	url: z.string().default(""),
 });
 
+export const hobbySchema = z.object({
+	id: z.string(),
+	/** The library entry this was picked from, if it was. */
+	sourceId: z.string().default(""),
+	name: z.string().default(""),
+});
+
 export const referenceSchema = z.object({
 	id: z.string(),
 	/** The library entry this was picked from, if it was. */
@@ -122,8 +129,26 @@ export const resumeContentSchema = z.object({
 	languages: z.array(languageSchema).default([]),
 	links: z.array(linkSchema).default([]),
 	accent: accentSchema,
-	/** A plain list — hobbies read as one line on a CV, not as entries. */
-	hobbies: z.array(z.string()).default([]),
+	/**
+	 * Entries like every other list, so a hobby can be picked out of the
+	 * library. They still *print* as one line on the CV — that's the template's
+	 * business, not the model's.
+	 *
+	 * Documents written before this was a list of entries hold plain strings;
+	 * they're widened on read. The id is derived from the position rather than
+	 * generated, because `parseContent` runs on every read and write and a
+	 * fresh uuid each time would churn React keys and autosave forever.
+	 */
+	hobbies: z
+		.array(z.union([z.string(), hobbySchema]))
+		.default([])
+		.transform((items) =>
+			items.map((item, index) =>
+				typeof item === "string"
+					? { id: `hobby-${index}`, sourceId: "", name: item }
+					: item,
+			),
+		),
 	references: z.array(referenceSchema).default([]),
 	/** Renders "References available on request" instead of the entries. */
 	referencesOnRequest: z.boolean().default(false),
@@ -152,6 +177,7 @@ export type Education = z.infer<typeof educationSchema>;
 export type SkillGroup = z.infer<typeof skillGroupSchema>;
 export type Language = z.infer<typeof languageSchema>;
 export type Link = z.infer<typeof linkSchema>;
+export type Hobby = z.infer<typeof hobbySchema>;
 export type Reference = z.infer<typeof referenceSchema>;
 export type ResumeContent = z.infer<typeof resumeContentSchema>;
 
@@ -251,6 +277,12 @@ export const emptyLink = (): Link => ({
 	sourceId: "",
 	label: "",
 	url: "",
+});
+
+export const emptyHobby = (): Hobby => ({
+	id: newId(),
+	sourceId: "",
+	name: "",
 });
 
 export const emptyReference = (): Reference => ({

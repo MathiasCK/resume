@@ -21,14 +21,9 @@ A fixed header carries the section nav (which highlights whatever you're reading
 
 Every page lives under a locale: `/en` and `/no`. A request without one is redirected to the default by [`proxy.ts`](proxy.ts), which also passes the resolved locale along in a header.
 
-The wiring is [`@resume/i18n`](../../packages/i18n); this app supplies the catalogs:
+The wiring is [`@resume/i18n`](../../packages/i18n). The catalog itself comes from the CMS — edited in the builder under **Translations**, fetched with the rest of the content and merged over [`messages/*.json`](messages), which are now the build-time fallback rather than the source.
 
-```
-messages/en.json
-messages/no.json
-```
-
-**All readable copy lives there.** [`data/site.ts`](data/site.ts) keeps only the things that are the same in any language — anchors and social URLs.
+Career data is translated separately: a library entry holds every language at once, and the feed flattens it into the one being read. So a role is one entry with two titles, not two entries.
 
 The locale is read **once**, from `params`, and handed down as a prop:
 
@@ -38,49 +33,53 @@ const { locale } = await params;   // components/pages/home-page.tsx
 <Experience locale={locale} />
 ```
 
-Nothing calls `getLocale()` deep in the tree. That is deliberate: reading the locale back out of the request store counts as runtime data under `cacheComponents`, and would stop both languages from being prerendered. For the same reason the layout imports its catalog directly rather than through `getMessages()`. The build output should show `○ /en` and `○ /no` as static — if it ever shows `ƒ`, something started reading the request again.
+Nothing calls `getLocale()` deep in the tree. That is deliberate: reading the locale back out of the request store counts as runtime data under `cacheComponents`, and would stop both languages from being prerendered. For the same reason the layout reads its catalog off the content payload rather than through `getMessages()`. The build output should show `○ /en` and `○ /no` as static — if it ever shows `ƒ`, something started reading the request again.
 
 The switcher ([`components/locale-switcher.tsx`](components/locale-switcher.tsx)) uses next-intl's `router.replace(pathname, { locale })`, so changing language keeps you on the same page rather than sending you home.
 
 ## ⬇️ Download CV
 
-The button is a dropdown: pick a version, get a file.
+One button, one file. The URL arrives in the content payload as `cvUrl`, pointing at the builder's public render of whichever document is chosen under **Site → Downloadable CV**:
 
 ```
-app/api/cv/[locale]/[slug]/route.tsx
-  →  renderToBuffer(<ResumeDocument content={…} locale={…} />)
+{builder}/api/public/cv/{documentId}
+  →  renderToBuffer(<ResumeDocument content={…} />)
 ```
 
-The locale is in the path because route handlers sit outside the locale-prefixed pages — the proxy's matcher skips `/api`.
+Because it renders [`@resume/pdf`](../../packages/pdf) on demand — the **same** template the builder previews — there is no exported file lying around to go stale. Section headings, month names and the references line follow the document's own `content.locale`.
 
-The route renders [`@resume/pdf`](../../packages/pdf) — the **same** template the builder app previews — so there is no exported file lying around to go stale. Section headings, month names and the references line follow the locale; the CV's own words come from that locale's document. Variants live in [`data/resume/index.ts`](data/resume/index.ts) and are only ever transforms of one base document:
-
-| Slug | What it is |
-| --- | --- |
-| `full` | Every role, every bullet. Two pages. |
-| `one-page` | The three most recent roles with two bullets each, one education entry, no links or references. One page. |
-
-Adding a version means adding a transform to `cvVariant()` — never a second copy of the content. Because a variant is a function of `(locale, slug)`, adding a language gives you every variant in it for free.
-
-> The font files in [`public/fonts`](public/fonts) are what the PDF embeds. They have to be here, in the app that renders — see the [`@resume/pdf` README](../../packages/pdf/README.md#fonts).
+Nothing renders when no document is chosen: [`DownloadCv`](components/download-cv.tsx) returns `null` on a missing URL rather than linking to a 404.
 
 ## 📝 The data
 
-Content is split by what it is rather than by where it appears:
+Nothing on this page is authored here. It all comes from the CMS in [`@resume/builder`](../builder), over one request per language:
 
-| | |
+```
+GET {NEXT_PUBLIC_BUILDER_URL}/api/public/content/{locale}
+```
+
+| In the payload | Edited in the builder under |
 | --- | --- |
-| [`data/resume/en.ts`](data/resume/en.ts), [`data/resume/no.ts`](data/resume/no.ts) | One `ResumeContent` per language, parsed through [`@resume/schemas`](../../packages/schemas) — exactly the shape the builder saves. Entry ids match across locales, so an entry is the same entry in either language. |
-| [`data/resume/index.ts`](data/resume/index.ts) | `resumeFor(locale)` and `cvVariant(locale, slug)`. |
-| [`messages/*.json`](messages) | Every readable string that isn't CV data: hero copy, the about prose, stats, the writing feed, section titles, button labels. |
-| [`data/site.ts`](data/site.ts) | Anchors and social URLs — the same in any language. |
+| `experience`, `education`, `skills`, `languages` | **Library** — written once in both languages, flattened into this one by the feed |
+| `site.profile` | **Site → Profile** — the name, email and location the page shows |
+| `messages` | **Translations** — every readable string that isn't career data |
+| `site.socials`, `site.sections`, `site.available` | **Site** — footer links, which sections appear and in what order |
+| `projects` | **Projects** — only the ones flipped live |
+| `cvUrl` | **Site → Downloadable CV** — the document the download button hands out |
 
-The CV data and the page copy are **real** — there is no placeholder content left on the page.
+**The library, not a CV, is what the page renders.** CV documents are assembled *from* the library, so they sit downstream — a CV rewritten for one employer can't change what the site says. The only thing a document contributes here is `cvUrl`.
 
-Two things in the CV data are published deliberately, and are worth a second look before the site goes public:
+### When the CMS can't be reached
 
-- **Phone number and personal email** appear in the downloadable PDF, because they are on the CV. Clear `profile.phone` in both `data/resume/*.ts` to drop it.
-- **The reference list is not published.** The CV names eight people with their phone numbers and email addresses; `referencesOnRequest: true` prints "References available on request" instead.
+[`data/fallback/`](data/fallback) holds the content as it was when the build was cut, and [`lib/content.ts`](lib/content.ts) falls back to it on any failure — a builder mid-deploy, a sleeping database, a preview with no CMS behind it. It is the real page, not a placeholder, so an unreachable builder costs freshness rather than the site. It is also what a fresh environment serves before anything is seeded, which is what lets `bun run seed-cms` import *from* here instead of from a fixture that would immediately drift.
+
+The merge is per-field: a message key nobody has translated still renders the words that shipped, and an empty library list means "nothing entered yet" rather than "this person has no education".
+
+### Staying fresh
+
+[`getContent`](lib/content.ts) is cached by tag, not by time — the builder calls [`/api/revalidate`](app/api/revalidate/route.ts) the moment anything is saved, so the page is as fresh as the last edit without polling for changes that mostly never come. `REVALIDATE_SECRET` must match on both sides; without it the route refuses everything rather than trusting an empty string.
+
+Both languages still prerender — the build output should show `○ /en` and `○ /no`. If it ever shows `ƒ`, something started reading the request again.
 
 ## 🎬 Motion
 

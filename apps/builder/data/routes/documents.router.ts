@@ -3,6 +3,7 @@ import {
 	type DocumentKind,
 	documentKindSchema,
 	emptyContent,
+	isResume,
 	parseContent,
 } from "@resume/schemas";
 import { type InferRouterOutputs, SRPCError } from "@srpc/core";
@@ -10,6 +11,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { requireUser, s } from "~/data/srpc";
 import { db } from "~/lib/db";
 import { document } from "~/lib/db/schema";
+import { resolveDocument } from "~/lib/resolve-document";
 
 const DEFAULT_TITLES: Record<DocumentKind, string> = {
 	resume: "Untitled CV",
@@ -46,7 +48,16 @@ export const documentsRouter = s.router({
 
 		if (!row) throw notFound();
 
-		return { ...row, content: parseContent(row.kind, row.content) };
+		const content = parseContent(row.kind, row.content);
+
+		return {
+			...row,
+			content: await resolveDocument(
+				row.kind,
+				content,
+				isResume(row.kind, content) ? content.locale : "en",
+			),
+		};
 	},
 
 	create: async (

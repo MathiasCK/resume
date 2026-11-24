@@ -1,12 +1,7 @@
 "use client";
 
 import { LOCALE_LABELS, LOCALES } from "@resume/i18n";
-import {
-	emptySocial,
-	PORTFOLIO_SECTIONS,
-	type PortfolioSection,
-	type SiteSettings,
-} from "@resume/schemas";
+import type { SiteSettings } from "@resume/schemas";
 import { Button } from "@resume/ui/button";
 import { Card, CardContent } from "@resume/ui/card";
 import { Input } from "@resume/ui/input";
@@ -20,25 +15,14 @@ import {
 } from "@resume/ui/select";
 import { Separator } from "@resume/ui/separator";
 import { Switch } from "@resume/ui/switch";
-import { move } from "@resume/utils";
-import { Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { rpc } from "#rpc";
 import { TextField } from "~/components/editor/field";
-import { SortableList, SortableRow } from "~/components/editor/sortable-list";
 import type { PublishableCv } from "~/data/routes/site.router";
 
 /** Empty means "whatever the default language publishes" — never a real id. */
 const INHERIT = "inherit";
-
-const SECTION_LABELS: Record<PortfolioSection, string> = {
-	about: "About",
-	experience: "Experience",
-	skills: "Skills",
-	background: "Background",
-	projects: "Projects",
-};
 
 const Group = ({
 	title,
@@ -90,21 +74,72 @@ export const SiteEditor = ({
 			}
 		});
 
-	const setSection = (
-		id: PortfolioSection,
-		next: { visible?: boolean; inNav?: boolean },
-	) =>
-		edit({
-			sections: site.sections.map((section) =>
-				section.id === id ? { ...section, ...next } : section,
-			),
-		});
-
 	return (
 		<div className="grid gap-5 pb-24">
 			<Group
-				title="Published CV"
-				description="The document each language shows on the page and hands out as a PDF. Edit it under Documents; the site follows."
+				title="Profile"
+				description="Who the site is about. The page reads these — a CV written for one application never changes them."
+			>
+				<div className="grid gap-4 sm:grid-cols-2">
+					<TextField
+						label="First name"
+						value={site.profile.firstName}
+						onChange={(event) =>
+							edit({
+								profile: { ...site.profile, firstName: event.target.value },
+							})
+						}
+					/>
+					<TextField
+						label="Last name"
+						value={site.profile.lastName}
+						onChange={(event) =>
+							edit({
+								profile: { ...site.profile, lastName: event.target.value },
+							})
+						}
+					/>
+				</div>
+
+				<TextField
+					label="Email"
+					value={site.profile.email}
+					onChange={(event) =>
+						edit({ profile: { ...site.profile, email: event.target.value } })
+					}
+				/>
+
+				<div className="grid gap-1.5">
+					<Label>Location</Label>
+					<div className="grid gap-2 sm:grid-cols-2">
+						{LOCALES.map((locale) => (
+							<div key={locale} className="grid gap-1">
+								<span className="font-mono text-[0.625rem] text-muted-foreground uppercase tracking-[0.1em]">
+									{LOCALE_LABELS[locale].short}
+								</span>
+								<Input
+									value={site.profile.location[locale]}
+									onChange={(event) =>
+										edit({
+											profile: {
+												...site.profile,
+												location: {
+													...site.profile.location,
+													[locale]: event.target.value,
+												},
+											},
+										})
+									}
+								/>
+							</div>
+						))}
+					</div>
+				</div>
+			</Group>
+
+			<Group
+				title="Downloadable CV"
+				description="Which document the download button hands out, per language. The page itself is rendered from the Library — this is only the file people take away."
 			>
 				<div className="grid gap-4 sm:grid-cols-2">
 					{LOCALES.map((locale) => (
@@ -149,138 +184,6 @@ export const SiteEditor = ({
 			</Group>
 
 			<Group
-				title="Sections"
-				description="Drag to reorder the page. Hidden sections disappear entirely; a section can also be shown without a link in the header."
-			>
-				<SortableList
-					items={site.sections}
-					onMove={(from, to) =>
-						edit({ sections: move(site.sections, from, to) })
-					}
-				>
-					{(section) => (
-						<SortableRow key={section.id} id={section.id}>
-							{(handle) => (
-								<div className="flex items-center gap-3 rounded-lg border p-3">
-									{handle}
-
-									<span className="flex-1 font-medium text-sm">
-										{SECTION_LABELS[section.id]}
-									</span>
-
-									<Label
-										htmlFor={`visible-${section.id}`}
-										className="text-muted-foreground text-xs"
-									>
-										Visible
-									</Label>
-									<Switch
-										id={`visible-${section.id}`}
-										checked={section.visible}
-										onCheckedChange={(visible) =>
-											setSection(section.id, { visible })
-										}
-									/>
-
-									<Label
-										htmlFor={`nav-${section.id}`}
-										className="text-muted-foreground text-xs"
-									>
-										In nav
-									</Label>
-									<Switch
-										id={`nav-${section.id}`}
-										checked={section.inNav}
-										disabled={!section.visible}
-										onCheckedChange={(inNav) =>
-											setSection(section.id, { inNav })
-										}
-									/>
-								</div>
-							)}
-						</SortableRow>
-					)}
-				</SortableList>
-
-				{site.sections.length !== PORTFOLIO_SECTIONS.length && (
-					<p className="text-muted-foreground text-xs">
-						New sections are appended automatically.
-					</p>
-				)}
-			</Group>
-
-			<Group
-				title="Links"
-				description="The social links in the footer. These are the site's — the CV keeps its own list."
-			>
-				<SortableList
-					items={site.socials}
-					onMove={(from, to) => edit({ socials: move(site.socials, from, to) })}
-				>
-					{(social, index) => (
-						<SortableRow key={social.id} id={social.id}>
-							{(handle) => (
-								<div className="flex items-end gap-2 rounded-lg border p-3">
-									<div className="pb-1.5">{handle}</div>
-
-									<Input
-										className="w-40"
-										placeholder="GitHub"
-										value={social.label}
-										onChange={(event) =>
-											edit({
-												socials: site.socials.map((item, i) =>
-													i === index
-														? { ...item, label: event.target.value }
-														: item,
-												),
-											})
-										}
-									/>
-
-									<Input
-										className="flex-1"
-										placeholder="https://github.com/…"
-										value={social.url}
-										onChange={(event) =>
-											edit({
-												socials: site.socials.map((item, i) =>
-													i === index
-														? { ...item, url: event.target.value }
-														: item,
-												),
-											})
-										}
-									/>
-
-									<Button
-										variant="ghost"
-										size="icon"
-										aria-label={`Remove ${social.label || "link"}`}
-										onClick={() =>
-											edit({
-												socials: site.socials.filter((_, i) => i !== index),
-											})
-										}
-									>
-										<Trash2 className="size-4" />
-									</Button>
-								</div>
-							)}
-						</SortableRow>
-					)}
-				</SortableList>
-
-				<Button
-					variant="outline"
-					className="justify-self-start"
-					onClick={() => edit({ socials: [...site.socials, emptySocial()] })}
-				>
-					Add link
-				</Button>
-			</Group>
-
-			<Group
 				title="Details"
 				description="The small things the page reads off settings rather than off the CV."
 			>
@@ -295,6 +198,21 @@ export const SiteEditor = ({
 						id="available"
 						checked={site.available}
 						onCheckedChange={(available) => edit({ available })}
+					/>
+				</div>
+
+				<div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+					<Label htmlFor="show-hobbies" className="grid cursor-pointer gap-0.5">
+						<span className="font-medium text-sm">Show hobbies</span>
+						<span className="font-normal text-muted-foreground text-xs">
+							Off by default. Hobbies in the Library stay available to CVs
+							either way.
+						</span>
+					</Label>
+					<Switch
+						id="show-hobbies"
+						checked={site.showHobbies}
+						onCheckedChange={(showHobbies) => edit({ showHobbies })}
 					/>
 				</div>
 

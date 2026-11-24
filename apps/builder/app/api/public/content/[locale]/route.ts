@@ -1,19 +1,23 @@
 import { isLocale, type Locale } from "@resume/i18n";
 import {
 	type PublicContent,
-	parseContent,
 	publishedCvId,
-	type ResumeContent,
+	resolveLibrary,
 	resolveProject,
 } from "@resume/schemas";
 import { nestMessages, tryCatch } from "@resume/utils";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { readLiveProjects } from "~/data/routes/projects.router";
 import { readStoredSite } from "~/data/routes/site.router";
-import { contentTag, MESSAGES_KEY, messagesTag } from "~/lib/constants";
+import {
+	contentTag,
+	LIBRARY_TAG,
+	MESSAGES_KEY,
+	messagesTag,
+} from "~/lib/constants";
 import { db } from "~/lib/db";
-import { document, message } from "~/lib/db/schema";
+import { document, libraryEntry, message } from "~/lib/db/schema";
 import { baseUrl } from "~/lib/env";
 
 const readCatalog = (locale: Locale) =>
@@ -32,25 +36,41 @@ const readCatalog = (locale: Locale) =>
 		{ tags: [messagesTag(locale)] },
 	)();
 
-const readPublishedResume = async (id: string | null) => {
+/** The whole library, in its own order — flattening to a language happens below. */
+const readLibrary = unstable_cache(
+	async () =>
+		db
+			.select({ id: libraryEntry.id, content: libraryEntry.content })
+			.from(libraryEntry)
+			.orderBy(asc(libraryEntry.kind), asc(libraryEntry.sortIndex)),
+	[LIBRARY_TAG],
+	{ tags: [LIBRARY_TAG] },
+);
+
+/** Confirms the chosen document still exists and is a CV before linking to it. */
+const readDownloadableCv = async (id: string | null) => {
 	if (!id) return null;
 
-	const [row] = await db.select().from(document).where(eq(document.id, id));
+	const [row] = await db
+		.select({ id: document.id, kind: document.kind })
+		.from(document)
+		.where(eq(document.id, id));
 
-	if (!row || row.kind !== "resume") return null;
-
-	return parseContent("resume", row.content) as ResumeContent;
+	return row && row.kind === "resume" ? row.id : null;
 };
 
 /**
- * Everything the portfolio renders, for one language, in one request: the
- * published CV, the message catalog, the site settings and the live projects.
+ * Everything the portfolio renders, for one language, in one request.
  *
- * One endpoint rather than four because the site needs all of it to render a
- * page — four round trips would just be four chances for a partial render. No
- * session check: this is the public face of the CMS, and nothing here isn't
- * already on the page it feeds. The reference list on a CV is the one thing
- * that would be, and the resume schema keeps it behind `referencesOnRequest`.
+ * The page content is the **career library**, flattened into this language —
+ * not a CV. Documents are assembled from the library, so they are downstream:
+ * tailoring a CV for one application can never change what the website says.
+ * A CV document is involved in exactly one way, as the file the download
+ * button points at.
+ *
+ * One endpoint rather than several because the site needs all of it to render
+ * a page, and several round trips would just be several chances for a partial
+ * render. No session check: nothing here isn't already on the page it feeds.
  */
 export const GET = async (
 	_request: Request,
@@ -62,23 +82,31 @@ export const GET = async (
 
 	const [payload, error] = await tryCatch(async () => {
 		const site = await readStoredSite();
-		const cvId = site ? publishedCvId(site, locale) : null;
 
-		const [messages, projects, resume] = await Promise.all([
+		const [messages, projects, library, cvId] = await Promise.all([
 			readCatalog(locale),
 			readLiveProjects(),
-			readPublishedResume(cvId),
+			readLibrary(),
+			readDownloadableCv(site ? publishedCvId(site, locale) : null),
 		]);
+
+		const { experience, education, skills, languages, hobbies, links } =
+			resolveLibrary(library, locale);
 
 		return {
 			locale,
-			resume,
+			experience,
+			education,
+			skills,
+			languages,
+			hobbies,
+			links,
 			messages,
 			site,
 			projects: projects.map(({ id, content }) =>
 				resolveProject(id, content, locale),
 			),
-			cvUrl: resume && cvId ? `${baseUrl}/api/public/cv/${cvId}` : null,
+			cvUrl: cvId ? `${baseUrl}/api/public/cv/${cvId}` : null,
 		} satisfies PublicContent;
 	});
 

@@ -32,9 +32,7 @@ export const Background = async ({
 	index: string;
 }) => {
 	const t = await getTranslations({ locale, namespace: "background" });
-	const { resume } = await getContent(locale);
-	const education = resume?.education ?? [];
-	const languages = resume?.languages ?? [];
+	const { education, languages } = await getContent(locale);
 	const { dateLocale, present } = RESUME_TEXT[locale];
 
 	return (

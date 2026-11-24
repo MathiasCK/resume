@@ -240,7 +240,11 @@ const sectionContent = (
 			) : null;
 
 		case "hobbies": {
-			const hobbies = content.hobbies.filter((hobby) => hobby.trim());
+			// Entries in the model, one line on the page — a CV doesn't give
+			// bouldering its own paragraph.
+			const hobbies = content.hobbies
+				.map((hobby) => hobby.name.trim())
+				.filter(Boolean);
 
 			return hobbies.length ? (
 				<Section key={section} styles={styles} title={labels[section]}>

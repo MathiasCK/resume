@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "~/lib/db";
 import { document } from "~/lib/db/schema";
 import { INTER_DATA_URLS } from "~/lib/pdf/inter-data";
+import { resolveDocument } from "~/lib/resolve-document";
 
 // `public/` is served from the CDN and is not on this function's disk, so
 // Inter travels inlined in the bundle rather than as a path to read.
@@ -33,7 +34,15 @@ export const GET = async (
 		return new Response("Not found", { status: 404 });
 	}
 
-	const content = parseContent("resume", found.content) as ResumeContent;
+	const stored = parseContent("resume", found.content) as ResumeContent;
+
+	// Picked entries are references, so the downloaded PDF reflects the library
+	// as it stands now — not as it stood when the CV was assembled.
+	const content = (await resolveDocument(
+		"resume",
+		stored,
+		stored.locale,
+	)) as ResumeContent;
 
 	const [pdf, renderError] = await tryCatch(
 		renderToBuffer(<ResumeDocument content={content} />),

@@ -10,7 +10,16 @@ import type {
 	ResumeSection,
 	SkillGroup,
 } from "./documents";
-import { resumeContentSchema } from "./documents";
+import {
+	educationSchema,
+	experienceSchema,
+	type Hobby,
+	hobbySchema,
+	languageSchema,
+	linkSchema,
+	type ResumeContent,
+	skillGroupSchema,
+} from "./documents";
 
 /* -------------------------------------------------------------------------- */
 /*                                 Localised                                  */
@@ -38,83 +47,43 @@ export const emptyLocalized = (): Localized =>
 	Object.fromEntries(LOCALES.map((locale) => [locale, ""])) as Localized;
 
 /* -------------------------------------------------------------------------- */
-/*                                  Sections                                  */
-/* -------------------------------------------------------------------------- */
-
-/**
- * The movable middle of the page. The hero and the contact footer are the
- * bookends and are never reordered or hidden, so they aren't listed.
- */
-export const PORTFOLIO_SECTIONS = [
-	"about",
-	"experience",
-	"skills",
-	"background",
-	"projects",
-] as const;
-
-export const portfolioSectionSchema = z.enum(PORTFOLIO_SECTIONS);
-
-export type PortfolioSection = z.infer<typeof portfolioSectionSchema>;
-
-export const sectionSettingSchema = z.object({
-	id: portfolioSectionSchema,
-	/** Off hides the section from the page entirely. */
-	visible: z.boolean().default(true),
-	/** Whether it also earns a link in the header nav. */
-	inNav: z.boolean().default(true),
-});
-
-export type SectionSetting = z.infer<typeof sectionSettingSchema>;
-
-const DEFAULT_SECTIONS: SectionSetting[] = PORTFOLIO_SECTIONS.map((id) => ({
-	id,
-	visible: id !== "projects",
-	inNav: id !== "background",
-}));
-
-/* -------------------------------------------------------------------------- */
 /*                               Site settings                                */
 /* -------------------------------------------------------------------------- */
 
-export const socialSchema = z.object({
-	id: z.string(),
-	label: z.string().default(""),
-	url: z.string().default(""),
+/**
+ * Who the site is about. This lives in the CMS rather than being read off a
+ * CV, because the CV is downstream: documents are assembled *from* this data,
+ * so a tailored application can never change the name on the website.
+ *
+ * Only the handful of fields the page actually shows. Everything else a CV
+ * carries — summary, photo, website, accent — stays on the document.
+ */
+export const portfolioProfileSchema = z.object({
+	firstName: z.string().default(""),
+	lastName: z.string().default(""),
+	email: z.string().default(""),
+	location: localizedSchema,
 });
 
-export type Social = z.infer<typeof socialSchema>;
+export type PortfolioProfile = z.infer<typeof portfolioProfileSchema>;
 
 export const siteSettingsSchema = z.object({
+	profile: portfolioProfileSchema.prefault({} as never),
 	/**
-	 * Which builder document each language publishes — a `document.id`, or an
-	 * empty string for "fall back to the default locale's". This is what makes
-	 * the CV on the page and the CV behind the download button the same file.
+	 * Which CV document each language hands out for download — a `document.id`,
+	 * or an empty string to fall back to the default locale's. This is *only*
+	 * the download: the page itself is rendered from the library.
 	 */
 	publishedCv: z.object(localizedShape).prefault({} as never),
-	socials: z.array(socialSchema).default([]),
-	/**
-	 * Reconciled on every parse, exactly as `sectionOrder` is on a resume: a
-	 * settings row written before a section existed still has the old list, so
-	 * unknown ids are dropped and missing ones appended with their defaults.
-	 */
-	sections: z
-		.array(sectionSettingSchema)
-		.default([])
-		.transform((sections) => {
-			const known = sections.filter((section) =>
-				PORTFOLIO_SECTIONS.includes(section.id),
-			);
-			const seen = new Set(known.map((section) => section.id));
-
-			return [
-				...known,
-				...DEFAULT_SECTIONS.filter((section) => !seen.has(section.id)),
-			];
-		}),
 	/** Drives the pulsing dot and the availability line in the hero. */
 	available: z.boolean().default(true),
-	/** Overrides the CV's email in the contact footer when set. */
+	/**
+	 * Hobbies are the one thing a CV wants and a portfolio usually doesn't, so
+	 * they're the one section with a switch: the library holds them either way,
+	 * and this decides whether the site says so. Off unless asked for.
+	 */
+	showHobbies: z.boolean().default(false),
+	/** Overrides `profile.email` in the contact footer when set. */
 	contactEmail: z.string().default(""),
 	ogImageUrl: z.string().default(""),
 });
@@ -122,8 +91,6 @@ export const siteSettingsSchema = z.object({
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 
 export const emptySite = (): SiteSettings => siteSettingsSchema.parse({});
-
-export const emptySocial = (): Social => ({ id: newId(), label: "", url: "" });
 
 /** The document id a language publishes, or the default locale's as a fallback. */
 export const publishedCvId = (site: SiteSettings, locale: Locale) =>
@@ -189,14 +156,27 @@ export const resolveProject = (
  */
 export const publicContentSchema = z.object({
 	locale: z.enum(LOCALES),
-	/** The published CV, or null when nothing is published for this language. */
-	resume: resumeContentSchema.nullable().default(null),
+	/**
+	 * The career library, flattened into this language. This — not a CV — is
+	 * what the page renders: documents are assembled *from* the library, so a
+	 * CV tailored for one application can never change what the site says.
+	 */
+	experience: z.array(experienceSchema).default([]),
+	education: z.array(educationSchema).default([]),
+	skills: z.array(skillGroupSchema).default([]),
+	languages: z.array(languageSchema).default([]),
+	hobbies: z.array(hobbySchema).default([]),
+	/** The links in the footer — the library's, same as a CV prints. */
+	links: z.array(linkSchema).default([]),
 	/** The message catalog, nested — merged over the site's bundled copy. */
 	messages: z.record(z.string(), z.unknown()).default({}),
 	/** Null until anything has been saved in the CMS — not "saved as empty". */
 	site: siteSettingsSchema.nullable().default(null),
 	projects: z.array(resolvedProjectSchema).default([]),
-	/** Absolute URL of the PDF render of `resume`, or null. */
+	/**
+	 * Absolute URL of the CV document chosen for download in the CMS, or null
+	 * when no document is published for this language.
+	 */
 	cvUrl: z.url().nullable().default(null),
 });
 
@@ -219,6 +199,7 @@ export const LIBRARY_KINDS = [
 	"education",
 	"skill",
 	"language",
+	"hobby",
 	"link",
 	"reference",
 ] as const;
@@ -272,6 +253,10 @@ export const libraryLanguageSchema = z.object({
 	level: localizedSchema,
 });
 
+export const libraryHobbySchema = z.object({
+	name: localizedSchema,
+});
+
 export const libraryLinkSchema = z.object({
 	label: z.string().default(""),
 	url: z.string().default(""),
@@ -290,6 +275,7 @@ export const libraryContentSchema = z.discriminatedUnion("kind", [
 	z.object({ kind: z.literal("education"), value: libraryEducationSchema }),
 	z.object({ kind: z.literal("skill"), value: librarySkillSchema }),
 	z.object({ kind: z.literal("language"), value: libraryLanguageSchema }),
+	z.object({ kind: z.literal("hobby"), value: libraryHobbySchema }),
 	z.object({ kind: z.literal("link"), value: libraryLinkSchema }),
 	z.object({ kind: z.literal("reference"), value: libraryReferenceSchema }),
 ]);
@@ -299,6 +285,7 @@ export type LibraryExperience = z.infer<typeof libraryExperienceSchema>;
 export type LibraryEducation = z.infer<typeof libraryEducationSchema>;
 export type LibrarySkill = z.infer<typeof librarySkillSchema>;
 export type LibraryLanguage = z.infer<typeof libraryLanguageSchema>;
+export type LibraryHobby = z.infer<typeof libraryHobbySchema>;
 export type LibraryLink = z.infer<typeof libraryLinkSchema>;
 export type LibraryReference = z.infer<typeof libraryReferenceSchema>;
 
@@ -322,6 +309,7 @@ const BLANK: {
 		kind: "language",
 		value: libraryLanguageSchema.parse({}),
 	}),
+	hobby: () => ({ kind: "hobby", value: libraryHobbySchema.parse({}) }),
 	link: () => ({ kind: "link", value: libraryLinkSchema.parse({}) }),
 	reference: () => ({
 		kind: "reference",
@@ -352,6 +340,8 @@ export const libraryLabel = (entry: LibraryContent, locale: Locale) => {
 			]
 				.filter(Boolean)
 				.join(" · ");
+		case "hobby":
+			return pickLocale(entry.value.name, locale);
 		case "link":
 			return [entry.value.label, entry.value.url].filter(Boolean).join(" · ");
 		case "reference":
@@ -366,13 +356,14 @@ export const libraryLabel = (entry: LibraryContent, locale: Locale) => {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Copies a library entry into the document being edited, flattened to that
- * document's language and given a fresh id.
+ * Flattens a library entry into the language a document is written in, keeping
+ * `sourceId` as the link back to it.
  *
- * A copy, not a reference. A CV written for one employer should be free to
- * trim a bullet or reword a title without that edit propagating to every other
- * document — `sourceId` is kept so the editor can still show where the entry
- * came from, and offer to pull a changed library entry back in.
+ * What lands in the document is a **reference**, not a copy: the entry stays
+ * read-only in the CV editor and is re-read from the library on every load
+ * (see `withLibrary`), so correcting a role in the CMS corrects every CV that
+ * quotes it. The flattened values travel along so a document still renders if
+ * the library is ever unavailable.
  */
 export const pickExperience = (
 	sourceId: string,
@@ -430,6 +421,16 @@ export const pickLanguage = (
 	level: pickLocale(entry.level, locale),
 });
 
+export const pickHobby = (
+	sourceId: string,
+	entry: LibraryHobby,
+	locale: Locale,
+): Hobby => ({
+	id: newId(),
+	sourceId,
+	name: pickLocale(entry.name, locale),
+});
+
 export const pickLink = (sourceId: string, entry: LibraryLink): Link => ({
 	id: newId(),
 	sourceId,
@@ -451,12 +452,116 @@ export const pickReference = (
 	phone: entry.phone,
 });
 
+/**
+ * The whole library flattened into one language, grouped the way a page (or a
+ * CV) wants to read it.
+ *
+ * Each item keeps the library row's own id rather than a fresh one — these are
+ * being *read*, not picked into a document, so the id should be stable across
+ * languages and across renders.
+ */
+export const resolveLibrary = (
+	rows: readonly { id: string; content: LibraryContent }[],
+	locale: Locale,
+) => {
+	const out = {
+		experience: [] as Experience[],
+		education: [] as Education[],
+		skills: [] as SkillGroup[],
+		languages: [] as Language[],
+		hobbies: [] as Hobby[],
+		links: [] as Link[],
+		references: [] as Reference[],
+	};
+
+	for (const { id, content } of rows) {
+		switch (content.kind) {
+			case "experience":
+				out.experience.push({
+					...pickExperience(id, content.value, locale),
+					id,
+				});
+				break;
+			case "education":
+				out.education.push({ ...pickEducation(id, content.value, locale), id });
+				break;
+			case "skill":
+				out.skills.push({ ...pickSkillGroup(id, content.value, locale), id });
+				break;
+			case "language":
+				out.languages.push({ ...pickLanguage(id, content.value, locale), id });
+				break;
+			case "hobby":
+				out.hobbies.push({ ...pickHobby(id, content.value, locale), id });
+				break;
+			case "link":
+				out.links.push({ ...pickLink(id, content.value), id });
+				break;
+			case "reference":
+				out.references.push({
+					...pickReference(id, content.value, locale),
+					id,
+				});
+				break;
+		}
+	}
+
+	return out;
+};
+
 /** Which resume section each library kind lands in. */
 export const LIBRARY_TARGETS = {
 	experience: "experience",
 	education: "education",
 	skill: "skills",
 	language: "languages",
+	hobby: "hobbies",
 	link: "links",
 	reference: "references",
 } as const satisfies Record<LibraryKind, ResumeSection>;
+
+/* -------------------------------------------------------------------------- */
+/*                           Document ← library                               */
+/* -------------------------------------------------------------------------- */
+
+type ResolvedLibrary = ReturnType<typeof resolveLibrary>;
+
+const refresh = <T extends { id: string; sourceId: string }>(
+	items: T[],
+	source: T[],
+): T[] =>
+	items.map((item) => {
+		if (!item.sourceId) return item;
+
+		const current = source.find((entry) => entry.id === item.sourceId);
+
+		// A library entry that has since been deleted doesn't blank the CV: the
+		// last known values stay, detached, and become editable again.
+		if (!current) return { ...item, sourceId: "" };
+
+		// The document keeps its own row id so drag order and React keys survive
+		// a library edit; everything else comes from the library.
+		return { ...current, id: item.id, sourceId: item.sourceId };
+	});
+
+/**
+ * Re-reads every entry a document picked out of the library.
+ *
+ * Picked entries are references, not copies — they're read-only in the CV
+ * editor, so a snapshot would be a dead end: wrong, and fixable nowhere. Only
+ * entries typed directly into the document are the document's own, and those
+ * are left exactly as they are.
+ */
+export const withLibrary = (
+	content: ResumeContent,
+	library: ResolvedLibrary,
+): ResumeContent => ({
+	...content,
+	experience: refresh(content.experience, library.experience),
+	education: refresh(content.education, library.education),
+	skills: refresh(content.skills, library.skills),
+	languages: refresh(content.languages, library.languages),
+	hobbies: refresh(content.hobbies, library.hobbies),
+	links: refresh(content.links, library.links),
+	references: refresh(content.references, library.references),
+});

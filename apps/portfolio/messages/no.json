@@ -11,7 +11,8 @@
 		"contact": "Kontakt",
 		"home": "Til toppen",
 		"background": "Bakgrunn",
-		"projects": "Prosjekter"
+		"projects": "Prosjekter",
+		"hobbies": "Interesser"
 	},
 	"common": {
 		"language": "Språk",
@@ -70,6 +71,10 @@
 		"title": "Studert og snakket",
 		"education": "Utdanning",
 		"languages": "Språk"
+	},
+	"hobbies": {
+		"label": "Interesser",
+		"title": "Borte fra skjermen"
 	},
 	"contact": {
 		"label": "Kontakt",

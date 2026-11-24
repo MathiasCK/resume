@@ -15,8 +15,7 @@ export const Experience = async ({
 	index: string;
 }) => {
 	const t = await getTranslations({ locale, namespace: "experience" });
-	const { resume } = await getContent(locale);
-	const experience = resume?.experience ?? [];
+	const { experience } = await getContent(locale);
 
 	// The same words the PDF prints, so a date never reads differently there.
 	const { dateLocale, present } = RESUME_TEXT[locale];

@@ -27,3 +27,6 @@ export const settingTag = (key: string) => `setting:${key}`;
 export const PROJECTS_TAG = "projects";
 
 export const LIBRARY_QUERY_KEY = "library";
+
+/** Cache tag for the career library — the portfolio renders straight off it. */
+export const LIBRARY_TAG = "library";

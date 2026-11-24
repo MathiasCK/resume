@@ -1,4 +1,5 @@
 import type { Locale } from "@resume/i18n";
+import { pickLocale } from "@resume/schemas";
 import { ArrowUpRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { DownloadCv } from "~/components/download-cv";
@@ -11,6 +12,10 @@ import { getContent } from "~/lib/content";
 // Read at module scope: `cacheComponents` treats the clock as dynamic input.
 const year = new Date().getFullYear();
 
+// A CV prints "github.com/me"; a page has to link it. Anything already
+// absolute — or a mailto — is left alone.
+const href = (url: string) => (/^[a-z]+:/i.test(url) ? url : `https://${url}`);
+
 export const Contact = async ({
 	locale,
 	index,
@@ -19,15 +24,15 @@ export const Contact = async ({
 	index: string;
 }) => {
 	const t = await getTranslations({ locale, namespace: "contact" });
-	const { resume, site, cvUrl } = await getContent(locale);
+	const { site, links, cvUrl } = await getContent(locale);
 
-	const profile = resume?.profile;
-	const fullName = [profile?.firstName, profile?.lastName]
+	const { profile } = site;
+	const fullName = [profile.firstName, profile.lastName]
 		.filter(Boolean)
 		.join(" ");
-	// Settings win over the CV, so the address people write to can differ from
-	// the one on a document sent to a specific employer.
-	const email = site.contactEmail || profile?.email || "";
+	// An explicit override wins, so the address people write to can differ from
+	// the one printed on a CV sent to a specific employer.
+	const email = site.contactEmail || profile.email || "";
 
 	return (
 		<footer id="contact" className="scroll-mt-24 border-border border-t">
@@ -58,21 +63,23 @@ export const Contact = async ({
 						)}
 
 						<p className="text-muted-foreground text-sm">
-							{[profile?.location, t("replies")].filter(Boolean).join(" · ")}
+							{[pickLocale(profile.location, locale), t("replies")]
+								.filter(Boolean)
+								.join(" · ")}
 						</p>
 					</div>
 
 					<div className="flex flex-col items-start gap-5 sm:items-end">
 						<ul className="flex flex-wrap gap-x-5 gap-y-2">
-							{site.socials.map((social) => (
-								<li key={social.id}>
+							{links.map((link) => (
+								<li key={link.id}>
 									<a
-										href={social.url}
+										href={href(link.url)}
 										target="_blank"
 										rel="noreferrer"
 										className="text-muted-foreground text-sm underline-offset-4 transition-colors hover:text-foreground hover:underline"
 									>
-										{social.label}
+										{link.label}
 									</a>
 								</li>
 							))}

@@ -6,6 +6,7 @@ import {
 	libraryLabel,
 	pickEducation,
 	pickExperience,
+	pickHobby,
 	pickLanguage,
 	pickLink,
 	pickReference,
@@ -37,6 +38,7 @@ type Picked = {
 	education: ResumeContent["education"];
 	skills: ResumeContent["skills"];
 	languages: ResumeContent["languages"];
+	hobbies: ResumeContent["hobbies"];
 	links: ResumeContent["links"];
 	references: ResumeContent["references"];
 };
@@ -53,6 +55,8 @@ const toItem = (entry: StoredLibraryEntry, locale: Locale) => {
 			return pickSkillGroup(id, content.value, locale);
 		case "language":
 			return pickLanguage(id, content.value, locale);
+		case "hobby":
+			return pickHobby(id, content.value, locale);
 		case "link":
 			return pickLink(id, content.value);
 		case "reference":
@@ -65,6 +69,7 @@ const TITLES: Record<LibraryKind, string> = {
 	education: "Pick education",
 	skill: "Pick skill groups",
 	language: "Pick languages",
+	hobby: "Pick hobbies",
 	link: "Pick links",
 	reference: "Pick references",
 };

@@ -3,6 +3,7 @@ import { sendRevalidate } from "@resume/utils";
 import { revalidateTag } from "next/cache";
 import {
 	contentTag,
+	LIBRARY_TAG,
 	messagesTag,
 	PROJECTS_TAG,
 	SITE_KEY,
@@ -27,6 +28,7 @@ export const revalidateContent = async (locales: Locale[] = [...LOCALES]) => {
 	// The builder's own reads.
 	revalidateTag(settingTag(SITE_KEY), "max");
 	revalidateTag(PROJECTS_TAG, "max");
+	revalidateTag(LIBRARY_TAG, "max");
 
 	for (const locale of locales) revalidateTag(messagesTag(locale), "max");
 
