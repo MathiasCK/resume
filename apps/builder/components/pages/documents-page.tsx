@@ -1,25 +1,14 @@
 import { Card, CardContent } from "@resume/ui/card";
 import { Skeleton } from "@resume/ui/skeleton";
-import { FileText, Mail } from "lucide-react";
-import Link from "next/link";
+import { FileText } from "lucide-react";
 import { Suspense } from "react";
 import { rpc } from "#rpc";
-import { DocumentActions } from "~/components/document-actions";
+import { DocumentsList } from "~/components/documents-list";
 import {
 	NewDocumentButtons,
 	NewResumeButton,
 } from "~/components/new-document-buttons";
 import { PageShell } from "~/components/page-shell";
-
-const relative = (date: Date) => {
-	const minutes = Math.round((Date.now() - date.getTime()) / 60_000);
-
-	if (minutes < 1) return "just now";
-	if (minutes < 60) return `${minutes} min ago`;
-	if (minutes < 60 * 24) return `${Math.round(minutes / 60)} h ago`;
-
-	return date.toLocaleDateString();
-};
 
 const TITLE = "Documents";
 const DESCRIPTION = "Every CV and cover letter you've written.";
@@ -30,10 +19,13 @@ export const DocumentsPageSkeleton = () => (
 		description={DESCRIPTION}
 		actions={<Skeleton className="h-9 w-44" />}
 	>
-		<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-			{[0, 1, 2].map((key) => (
-				<Skeleton key={key} className="h-28" />
-			))}
+		<div className="grid gap-4">
+			<Skeleton className="h-9 w-72 rounded-lg" />
+			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{[0, 1, 2].map((key) => (
+					<Skeleton key={key} className="h-28" />
+				))}
+			</div>
 		</div>
 	</PageShell>
 );
@@ -48,37 +40,9 @@ const UnsuspendedDocumentsPage = async () => {
 			actions={<NewDocumentButtons />}
 		>
 			{documents.length ? (
-				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-					{documents.map((item) => (
-						<Card key={item.id} className="group relative py-4">
-							<CardContent className="flex items-start gap-3">
-								<div className="rounded-md border bg-muted/50 p-2">
-									{item.kind === "resume" ? (
-										<FileText className="size-4" />
-									) : (
-										<Mail className="size-4" />
-									)}
-								</div>
-
-								<div className="min-w-0 flex-1">
-									<Link
-										href={`/editor/${item.id}`}
-										className="truncate font-medium text-sm after:absolute after:inset-0 hover:underline"
-									>
-										{item.title}
-									</Link>
-									<p className="mt-0.5 text-muted-foreground text-xs">
-										{item.kind === "resume" ? "CV" : "Cover letter"} · edited{" "}
-										{relative(item.updatedAt)}
-									</p>
-								</div>
-
-								<DocumentActions id={item.id} />
-							</CardContent>
-						</Card>
-					))}
-				</div>
+				<DocumentsList documents={documents} />
 			) : (
+				// Nothing at all, so no filter either — there is nothing to narrow.
 				<Card className="border-dashed">
 					<CardContent className="flex flex-col items-center gap-3 py-12 text-center">
 						<FileText className="size-8 text-muted-foreground" />
