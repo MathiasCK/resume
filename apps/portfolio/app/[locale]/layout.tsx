@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Providers } from "~/app/providers";
+import { getContent } from "~/lib/content";
 
 import "~/app/globals.css";
 
@@ -25,9 +26,10 @@ const LocaleLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
 
 	setRequestLocale(locale);
 
-	// Imported directly rather than through `getMessages()`: the catalog is a
-	// static file keyed by the route segment, so prerendering can see it.
-	const messages = (await import(`~/messages/${locale}.json`)).default;
+	// Read straight off the content payload rather than through `getMessages()`:
+	// it is keyed by the route segment and cached by tag, so prerendering can
+	// see it and a CMS save still busts it.
+	const { messages } = await getContent(locale);
 
 	return (
 		<html
@@ -48,7 +50,11 @@ export const generateMetadata = async ({
 	params,
 }: LayoutProps<"/[locale]">): Promise<Metadata> => {
 	const { locale } = await params;
+
+	if (!isLocale(locale)) return {};
+
 	const t = await getTranslations({ locale, namespace: "meta" });
+	const { site } = await getContent(locale);
 
 	return {
 		title: { default: t("title"), template: `%s · ${t("name")}` },
@@ -57,6 +63,7 @@ export const generateMetadata = async ({
 			type: "profile",
 			title: t("title"),
 			description: t("description"),
+			...(site.ogImageUrl && { images: [site.ogImageUrl] }),
 		},
 	};
 };

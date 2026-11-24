@@ -6,24 +6,34 @@ import { Magnetic } from "~/components/ui/magnetic";
 import { Marquee } from "~/components/ui/marquee";
 import { Reveal } from "~/components/ui/reveal";
 import { RevealLines } from "~/components/ui/reveal-lines";
-import { resumeFor } from "~/data/resume";
-import { socials } from "~/data/site";
+import { getContent } from "~/lib/content";
 
 // Read at module scope: `cacheComponents` treats the clock as dynamic input.
 const year = new Date().getFullYear();
 
-export const Contact = async ({ locale }: { locale: Locale }) => {
+export const Contact = async ({
+	locale,
+	index,
+}: {
+	locale: Locale;
+	index: string;
+}) => {
 	const t = await getTranslations({ locale, namespace: "contact" });
-	const { profile } = resumeFor(locale);
-	const fullName = [profile.firstName, profile.lastName]
+	const { resume, site, cvUrl } = await getContent(locale);
+
+	const profile = resume?.profile;
+	const fullName = [profile?.firstName, profile?.lastName]
 		.filter(Boolean)
 		.join(" ");
+	// Settings win over the CV, so the address people write to can differ from
+	// the one on a document sent to a specific employer.
+	const email = site.contactEmail || profile?.email || "";
 
 	return (
 		<footer id="contact" className="scroll-mt-24 border-border border-t">
 			<div className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
 				<p className="font-mono text-muted-foreground text-xs uppercase tracking-[0.18em]">
-					<span className="text-foreground/30">05</span> {t("label")}
+					<span className="text-foreground/30">{index}</span> {t("label")}
 				</p>
 
 				<h2 className="mt-6 font-semibold text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-[-0.04em]">
@@ -35,27 +45,29 @@ export const Contact = async ({ locale }: { locale: Locale }) => {
 					className="mt-12 flex flex-col gap-10 border-border border-t pt-10 sm:flex-row sm:items-start sm:justify-between"
 				>
 					<div className="flex flex-col gap-4">
-						<Magnetic>
-							<a
-								href={`mailto:${profile.email}`}
-								className="group inline-flex items-center gap-2 font-medium text-xl tracking-[-0.02em] sm:text-2xl"
-							>
-								{profile.email}
-								<ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-							</a>
-						</Magnetic>
+						{Boolean(email) && (
+							<Magnetic>
+								<a
+									href={`mailto:${email}`}
+									className="group inline-flex items-center gap-2 font-medium text-xl tracking-[-0.02em] sm:text-2xl"
+								>
+									{email}
+									<ArrowUpRight className="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+								</a>
+							</Magnetic>
+						)}
 
 						<p className="text-muted-foreground text-sm">
-							{profile.location} · {t("replies")}
+							{[profile?.location, t("replies")].filter(Boolean).join(" · ")}
 						</p>
 					</div>
 
 					<div className="flex flex-col items-start gap-5 sm:items-end">
 						<ul className="flex flex-wrap gap-x-5 gap-y-2">
-							{socials.map((social) => (
-								<li key={social.label}>
+							{site.socials.map((social) => (
+								<li key={social.id}>
 									<a
-										href={social.href}
+										href={social.url}
 										target="_blank"
 										rel="noreferrer"
 										className="text-muted-foreground text-sm underline-offset-4 transition-colors hover:text-foreground hover:underline"
@@ -66,7 +78,7 @@ export const Contact = async ({ locale }: { locale: Locale }) => {
 							))}
 						</ul>
 
-						<DownloadCv size="default" />
+						<DownloadCv url={cvUrl} size="default" />
 					</div>
 				</Reveal>
 			</div>

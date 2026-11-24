@@ -306,12 +306,17 @@ const sectionContent = (
 
 export const ResumeDocument = ({
 	content,
-	locale = "en",
+	locale,
 }: {
 	content: ResumeContent;
-	/** Drives section headings, month names and the references line. */
+	/**
+	 * Drives section headings, month names and the references line. Defaults to
+	 * the language the document itself says it is written in — an override is
+	 * only for rendering the same body under different headings.
+	 */
 	locale?: Locale;
 }) => {
+	const documentLocale = locale ?? content.locale;
 	const { profile } = content;
 	const styles = getStyles(content.accent);
 	const fullName = [profile.firstName, profile.lastName]
@@ -359,7 +364,7 @@ export const ResumeDocument = ({
 				)}
 
 				{content.sectionOrder.map((section) =>
-					sectionContent(content, section, locale),
+					sectionContent(content, section, documentLocale),
 				)}
 
 				<Text

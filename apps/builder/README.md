@@ -10,6 +10,8 @@ A self-hosted CV and cover letter builder — the thing you stop paying resume.i
 - **Matching accents** — six muted accent colours drive the section headings, hairlines, bullets and the photo ring on the CV, and the header rule, headline and subject line on the cover letter. Body text stays near-black, so the page still reads as a professional document and prints fine in greyscale.
 - **AI writing help** ([Vercel AI SDK](https://ai-sdk.dev) via [AI Gateway](https://vercel.com/docs/ai-gateway)) — rewrite a bullet, tighten a summary, polish a paragraph; or paste a job ad and draft a whole cover letter grounded in one of your own CVs. The draft lands in an editable box, never straight into the document, and every prompt forbids inventing employers, dates or metrics.
 - **Many documents** — duplicate a CV to tailor it per application; CVs and cover letters live side by side.
+- **A career library** — the jobs, degrees, skill groups, languages, links and references you keep reusing, written once in both languages and picked into whichever CV should mention them. Picking copies a snapshot into the document, so tailoring one application never rewrites every other CV; the entry it came from is remembered so the picker can say "already in".
+- **A CMS for the portfolio** — the [portfolio](../portfolio) reads everything it shows from here: which CV is published per language, every word on the page, the social links, which sections appear and in what order, and the case studies. Saving is live — no deploy, no second repo to keep in step.
 - **Invite-only** — no public sign-up. Accounts are seeded from the CLI.
 
 ## 📁 Structure
@@ -101,6 +103,9 @@ bun run db:migrate   # apply migrations
 bun run db:studio    # Drizzle Studio
 
 bun run create-user <email> <password> ["Full Name"]   # create one, or reset its password
+
+bun run seed-cms                  # import the portfolio's bundled copy + links into the CMS
+bun run seed-cms --only-missing   # fill gaps without overwriting what you've edited
 ```
 
 ## 🔐 Environment ([`lib/env.ts`](lib/env.ts))
@@ -115,6 +120,8 @@ Validated with `@t3-oss/env-core` + zod — the schema is the source of truth, s
 | `AI_GATEWAY_API_KEY` | **Optional.** Not needed on Vercel, or locally after `vercel env pull` — the `VERCEL_OIDC_TOKEN` authenticates to the gateway instead. |
 | `AI_GATEWAY_MODEL` | **Optional.** Defaults to `anthropic/claude-sonnet-5.5` — any id from [`/v1/models`](https://ai-gateway.vercel.sh/v1/models). |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob token for the photo library. Injected automatically once a Blob store is linked to the project. |
+| `PORTFOLIO_URL` | **Optional.** Origin of the portfolio, so a CMS save busts its cache immediately. Without it the site still updates — it just waits for its own cache to lapse. |
+| `REVALIDATE_SECRET` | **Optional.** Shared with the portfolio; must match on both sides. Without it no revalidation is sent. |
 
 Without gateway credentials the app still runs; the AI buttons return a clear "not configured" error.
 
@@ -164,6 +171,26 @@ Pages are server components that call the in-process RPC caller and pass plain d
 `import { rpc } from "#rpc"` resolves through the `imports` map in `package.json`: the `react-server` condition gets [`data/rpc.server.ts`](data/rpc.server.ts) (in-process, no HTTP hop), everything else gets [`data/rpc.client.ts`](data/rpc.client.ts) (HTTP to `/api/srpc`, `seroval` transformer). Types are identical on both sides.
 
 Both callers build their context from a real Better Auth session, and every procedure starts with `requireUser(ctx)`, which returns the user id each query is then scoped by. There is no `internal: true` escape hatch — `/api/srpc` is reachable by anyone, so the procedures authenticate themselves. The route handlers under `/api/ai` aren't behind srpc at all and check `auth.api.getSession` by hand.
+
+### The CMS is the same database, one layer up
+
+Three tables back it: `message` (one row per key per language, flat, with the dots in the key doing the nesting), `setting` (one JSONB value per key, validated by its own zod schema — `site` is the only key so far), and `project`. A fourth, `library_entry`, holds the career library. All four follow the same no-migration bargain as `document.content`.
+
+Message values are stored flat but arrays survive the round trip as numeric segments — `hero.lines.0`, `about.stats.1.label` — so the editor stays one input per row while a paragraph can still be added or dropped by adding or deleting a key. [`flattenMessages` / `nestMessages`](../../packages/utils/src/messages.ts) are the pair.
+
+The portfolio never touches this database. It reads one endpoint, [`/api/public/content/[locale]`](app/api/public/content/[locale]/route.ts), which assembles the published CV, the catalog, the settings and the live projects into a single payload — one request rather than four, because the site needs all of it to render a page and four round trips would just be four chances for a partial render. Like the public CV render it has no session check: nothing in it isn't already on the page it feeds.
+
+### Saving is live, and busts two caches
+
+Every CMS write funnels through [`lib/revalidate.ts`](lib/revalidate.ts), which drops **both** the builder's own `unstable_cache` layers behind that endpoint (`setting:site`, `messages:<locale>`, `projects`) and the portfolio's cached copy of the assembled payload (`content:<locale>`, over an authenticated webhook). Busting only the second would have the site re-fetch and be handed the same stale payload.
+
+The outbound call is awaited but never throws: if the portfolio is mid-deploy or no secret is configured, the save still succeeded and the stale page lives out its cache.
+
+### The library is copied in, not referenced
+
+A library entry is written in every language; a document is written in one, which it now records as `content.locale`. Picking flattens the entry into that language and gives it a fresh id, keeping `sourceId` as a breadcrumb. A copy rather than a live reference, because a CV written for one employer should be free to trim a bullet without that edit propagating everywhere.
+
+`content.locale` also drives the PDF: section headings, month names and the references line now follow the document rather than defaulting to English.
 
 ### Photos live outside the document
 

@@ -1,4 +1,4 @@
-import type { Locale } from "@resume/i18n";
+import { LOCALES, type Locale } from "@resume/i18n";
 import { newId } from "@resume/utils";
 import { z } from "zod";
 import { ACCENT_IDS } from "./accents";
@@ -49,6 +49,8 @@ const emptyObject = {} as never;
 
 export const experienceSchema = z.object({
 	id: z.string(),
+	/** The library entry this was picked from, if it was. */
+	sourceId: z.string().default(""),
 	role: z.string().default(""),
 	company: z.string().default(""),
 	location: z.string().default(""),
@@ -60,6 +62,8 @@ export const experienceSchema = z.object({
 
 export const educationSchema = z.object({
 	id: z.string(),
+	/** The library entry this was picked from, if it was. */
+	sourceId: z.string().default(""),
 	degree: z.string().default(""),
 	school: z.string().default(""),
 	location: z.string().default(""),
@@ -71,24 +75,32 @@ export const educationSchema = z.object({
 
 export const skillGroupSchema = z.object({
 	id: z.string(),
+	/** The library entry this was picked from, if it was. */
+	sourceId: z.string().default(""),
 	name: z.string().default(""),
 	items: z.array(z.string()).default([]),
 });
 
 export const languageSchema = z.object({
 	id: z.string(),
+	/** The library entry this was picked from, if it was. */
+	sourceId: z.string().default(""),
 	name: z.string().default(""),
 	level: z.string().default(""),
 });
 
 export const linkSchema = z.object({
 	id: z.string(),
+	/** The library entry this was picked from, if it was. */
+	sourceId: z.string().default(""),
 	label: z.string().default(""),
 	url: z.string().default(""),
 });
 
 export const referenceSchema = z.object({
 	id: z.string(),
+	/** The library entry this was picked from, if it was. */
+	sourceId: z.string().default(""),
 	name: z.string().default(""),
 	role: z.string().default(""),
 	company: z.string().default(""),
@@ -97,6 +109,12 @@ export const referenceSchema = z.object({
 });
 
 export const resumeContentSchema = z.object({
+	/**
+	 * The language the document is written in. Not a translation switch — the
+	 * body is already in one language — but what the template prints its own
+	 * words in, and which side of a library entry is copied when one is picked.
+	 */
+	locale: z.enum(LOCALES).default("en"),
 	profile: profileSchema.prefault(emptyObject),
 	experience: z.array(experienceSchema).default([]),
 	education: z.array(educationSchema).default([]),
@@ -192,6 +210,7 @@ export const isResume = (
 
 export const emptyExperience = (): Experience => ({
 	id: newId(),
+	sourceId: "",
 	role: "",
 	company: "",
 	location: "",
@@ -203,6 +222,7 @@ export const emptyExperience = (): Experience => ({
 
 export const emptyEducation = (): Education => ({
 	id: newId(),
+	sourceId: "",
 	degree: "",
 	school: "",
 	location: "",
@@ -214,20 +234,28 @@ export const emptyEducation = (): Education => ({
 
 export const emptySkillGroup = (): SkillGroup => ({
 	id: newId(),
+	sourceId: "",
 	name: "",
 	items: [],
 });
 
 export const emptyLanguage = (): Language => ({
 	id: newId(),
+	sourceId: "",
 	name: "",
 	level: "",
 });
 
-export const emptyLink = (): Link => ({ id: newId(), label: "", url: "" });
+export const emptyLink = (): Link => ({
+	id: newId(),
+	sourceId: "",
+	label: "",
+	url: "",
+});
 
 export const emptyReference = (): Reference => ({
 	id: newId(),
+	sourceId: "",
 	name: "",
 	role: "",
 	company: "",

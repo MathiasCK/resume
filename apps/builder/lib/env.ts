@@ -20,6 +20,17 @@ export const env = createEnv({
 			.min(1)
 			.default("anthropic/claude-sonnet-5.5")
 			.describe("Any id from https://ai-gateway.vercel.sh/v1/models"),
+		PORTFOLIO_URL: z
+			.url()
+			.optional()
+			.describe(
+				"Origin of the portfolio to bust the cache on after a CMS save",
+			),
+		REVALIDATE_SECRET: z
+			.string()
+			.min(1)
+			.optional()
+			.describe("Shared with the portfolio — must match on both sides"),
 		VERCEL_OIDC_TOKEN: z.string().min(1).optional(),
 		VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
 		VERCEL_URL: z.string().min(1).optional(),

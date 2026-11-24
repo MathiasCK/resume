@@ -7,10 +7,21 @@ import { useRef, useState } from "react";
 import { DownloadCv } from "~/components/download-cv";
 import { LocaleSwitcher } from "~/components/locale-switcher";
 import { ScrollProgress } from "~/components/ui/scroll-progress";
-import { nav } from "~/data/site";
 import { gsap, ScrollTrigger, useGSAP } from "~/lib/gsap";
 
-export const SiteHeader = ({ name }: { name: string }) => {
+/**
+ * `nav` is the ids of the sections that actually rendered, in page order —
+ * the header can't advertise a section the CMS has switched off.
+ */
+export const SiteHeader = ({
+	name,
+	cvUrl,
+	nav,
+}: {
+	name: string;
+	cvUrl: string | null;
+	nav: readonly string[];
+}) => {
 	const root = useRef<HTMLElement>(null);
 	const [active, setActive] = useState<string>();
 	const t = useTranslations("nav");
@@ -31,8 +42,8 @@ export const SiteHeader = ({ name }: { name: string }) => {
 			});
 
 			// Which section the reader is actually in, for the nav highlight.
-			for (const { href } of nav) {
-				const section = document.querySelector(href);
+			for (const id of [...nav, "contact"]) {
+				const section = document.querySelector(`#${id}`);
 
 				if (!section) continue;
 
@@ -40,11 +51,11 @@ export const SiteHeader = ({ name }: { name: string }) => {
 					trigger: section,
 					start: "top 45%",
 					end: "bottom 45%",
-					onToggle: ({ isActive }) => isActive && setActive(href),
+					onToggle: ({ isActive }) => isActive && setActive(id),
 				});
 			}
 		},
-		{ scope: root },
+		{ scope: root, dependencies: [nav] },
 	);
 
 	return (
@@ -62,16 +73,16 @@ export const SiteHeader = ({ name }: { name: string }) => {
 				</a>
 
 				<nav className="hidden items-center gap-1 md:flex">
-					{nav.map(({ href, key }) => (
+					{[...nav, "contact"].map((id) => (
 						<a
-							key={href}
-							href={href}
+							key={id}
+							href={`#${id}`}
 							className={cn(
 								"rounded-full px-3 py-1.5 text-muted-foreground text-sm transition-colors hover:text-foreground",
-								active === href && "bg-foreground/5 text-foreground",
+								active === id && "bg-foreground/5 text-foreground",
 							)}
 						>
-							{t(key)}
+							{t(id)}
 						</a>
 					))}
 				</nav>
@@ -79,7 +90,7 @@ export const SiteHeader = ({ name }: { name: string }) => {
 				<div className="flex items-center gap-1.5">
 					<LocaleSwitcher />
 					<ThemeToggle />
-					<DownloadCv />
+					<DownloadCv url={cvUrl} />
 				</div>
 			</div>
 

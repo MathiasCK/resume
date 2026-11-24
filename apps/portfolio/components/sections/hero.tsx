@@ -11,10 +11,13 @@ import { gsap, useGSAP, withMotion } from "~/lib/gsap";
 export const Hero = ({
 	name,
 	stack,
+	available,
 }: {
 	name: string;
 	/** Pulled from the CV's skill groups by the page, never written out here. */
 	stack: readonly string[];
+	/** Off drops the availability line rather than claiming the opposite. */
+	available: boolean;
 }) => {
 	const root = useRef<HTMLElement>(null);
 	const t = useTranslations("hero");
@@ -117,13 +120,17 @@ export const Hero = ({
 					data-fade
 					className="flex flex-wrap items-center justify-between gap-3 border-border border-b pb-4"
 				>
-					<p className="flex items-center gap-2.5 text-muted-foreground text-sm">
-						<span className="relative flex size-2">
-							<span className="absolute inline-flex size-full animate-ping rounded-full bg-foreground/40" />
-							<span className="relative inline-flex size-2 rounded-full bg-foreground" />
-						</span>
-						{t("availability")}
-					</p>
+					{available ? (
+						<p className="flex items-center gap-2.5 text-muted-foreground text-sm">
+							<span className="relative flex size-2">
+								<span className="absolute inline-flex size-full animate-ping rounded-full bg-foreground/40" />
+								<span className="relative inline-flex size-2 rounded-full bg-foreground" />
+							</span>
+							{t("availability")}
+						</p>
+					) : (
+						<span />
+					)}
 
 					<LocalTime />
 				</div>

@@ -5,13 +5,19 @@ import { Section } from "~/components/ui/section";
 
 type Stat = { value: string; label: string };
 
-export const About = async ({ locale }: { locale: Locale }) => {
+export const About = async ({
+	locale,
+	index,
+}: {
+	locale: Locale;
+	index: string;
+}) => {
 	const t = await getTranslations({ locale, namespace: "about" });
 	const paragraphs = t.raw("paragraphs") as string[];
 	const stats = t.raw("stats") as Stat[];
 
 	return (
-		<Section id="about" index="01" label={t("label")} title={t("title")}>
+		<Section id="about" index={index} label={t("label")} title={t("title")}>
 			<Reveal stagger={0.12} className="flex flex-col gap-6">
 				{paragraphs.map((paragraph) => (
 					<p

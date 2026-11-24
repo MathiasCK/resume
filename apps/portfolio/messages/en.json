@@ -9,7 +9,9 @@
 		"experience": "Experience",
 		"skills": "Skills",
 		"contact": "Contact",
-		"home": "Back to top"
+		"home": "Back to top",
+		"background": "Background",
+		"projects": "Projects"
 	},
 	"common": {
 		"language": "Language",
@@ -58,6 +60,10 @@
 	"skills": {
 		"label": "Skills",
 		"title": "What I reach for"
+	},
+	"projects": {
+		"label": "Projects",
+		"title": "Things I've shipped"
 	},
 	"background": {
 		"label": "Background",

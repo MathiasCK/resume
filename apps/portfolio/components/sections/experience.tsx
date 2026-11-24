@@ -5,17 +5,29 @@ import { getTranslations } from "next-intl/server";
 import { Reveal } from "~/components/ui/reveal";
 import { Section } from "~/components/ui/section";
 import { TimelineRail } from "~/components/ui/timeline-rail";
-import { resumeFor } from "~/data/resume";
+import { getContent } from "~/lib/content";
 
-export const Experience = async ({ locale }: { locale: Locale }) => {
+export const Experience = async ({
+	locale,
+	index,
+}: {
+	locale: Locale;
+	index: string;
+}) => {
 	const t = await getTranslations({ locale, namespace: "experience" });
-	const { experience } = resumeFor(locale);
+	const { resume } = await getContent(locale);
+	const experience = resume?.experience ?? [];
 
 	// The same words the PDF prints, so a date never reads differently there.
 	const { dateLocale, present } = RESUME_TEXT[locale];
 
 	return (
-		<Section id="experience" index="02" label={t("label")} title={t("title")}>
+		<Section
+			id="experience"
+			index={index}
+			label={t("label")}
+			title={t("title")}
+		>
 			<div className="relative pl-8">
 				<TimelineRail />
 

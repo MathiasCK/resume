@@ -17,6 +17,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@neondatabase/serverless": "^1.1.0",
         "@react-pdf/renderer": "^4.3.1",
+        "@resume/i18n": "workspace:^",
         "@resume/pdf": "workspace:^",
         "@resume/schemas": "workspace:^",
         "@resume/ui": "workspace:^",

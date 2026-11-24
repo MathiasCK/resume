@@ -1,5 +1,6 @@
 "use client";
 
+import { LOCALE_LABELS, LOCALES, type Locale } from "@resume/i18n";
 import {
 	emptyEducation,
 	emptyExperience,
@@ -7,6 +8,8 @@ import {
 	emptyLink,
 	emptyReference,
 	emptySkillGroup,
+	type LibraryKind,
+	type ResumeContent,
 	type ResumeSection,
 	SECTION_LABELS,
 } from "@resume/schemas";
@@ -19,6 +22,13 @@ import {
 	CardTitle,
 } from "@resume/ui/card";
 import { Label } from "@resume/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@resume/ui/select";
 import { Switch } from "@resume/ui/switch";
 import { Textarea } from "@resume/ui/textarea";
 import { move } from "@resume/utils";
@@ -31,6 +41,7 @@ import {
 	TextAreaField,
 	TextField,
 } from "~/components/editor/field";
+import { LibraryPicker } from "~/components/editor/library-picker";
 import { PhotoPicker } from "~/components/editor/photo-picker";
 import { SortableList, SortableRow } from "~/components/editor/sortable-list";
 import { useResumeEditor } from "~/hooks/useEditor";
@@ -66,11 +77,14 @@ const SectionCard = ({
 	section,
 	onAdd,
 	onMove,
+	library,
 	children,
 }: PropsWithChildren<{
 	section: ResumeSection;
 	onAdd?: () => void;
 	onMove: (section: ResumeSection, delta: number) => void;
+	/** Sections assembled from the career library get a picker beside Add. */
+	library?: ReactNode;
 }>) => (
 	<Card>
 		<CardHeader>
@@ -96,6 +110,7 @@ const SectionCard = ({
 				>
 					<ChevronDown className="size-4" />
 				</Button>
+				{library}
 				{onAdd && (
 					<Button type="button" size="sm" variant="outline" onClick={onAdd}>
 						<Plus className="size-4" />
@@ -109,12 +124,43 @@ const SectionCard = ({
 );
 
 export const ResumeEditor = () => {
-	const { content, patch, addItem, updateItem, removeItem, moveItem } =
-		useResumeEditor();
+	const {
+		content,
+		patch,
+		addItem,
+		addItems,
+		updateItem,
+		removeItem,
+		moveItem,
+	} = useResumeEditor();
 
 	if (!content) return null;
 
-	const { profile, sectionOrder } = content;
+	const { profile, sectionOrder, locale } = content;
+
+	/**
+	 * The picker for one section, pre-wired. `alreadyPicked` is read off the
+	 * document, so an entry that is already in this CV says so in the list.
+	 */
+	const picker = <
+		K extends
+			| "experience"
+			| "education"
+			| "skills"
+			| "languages"
+			| "links"
+			| "references",
+	>(
+		kind: LibraryKind,
+		key: K,
+	) => (
+		<LibraryPicker
+			kind={kind}
+			locale={locale}
+			alreadyPicked={content[key].map((item) => item.sourceId).filter(Boolean)}
+			onPick={(items) => addItems(key, items as ResumeContent[K][number][])}
+		/>
+	);
 
 	const moveSection = (section: ResumeSection, delta: number) => {
 		const from = sectionOrder.indexOf(section);
@@ -129,6 +175,7 @@ export const ResumeEditor = () => {
 		experience: (
 			<SectionCard
 				section="experience"
+				library={picker("experience", "experience")}
 				onAdd={() => addItem("experience", emptyExperience())}
 				onMove={moveSection}
 			>
@@ -280,6 +327,7 @@ export const ResumeEditor = () => {
 		education: (
 			<SectionCard
 				section="education"
+				library={picker("education", "education")}
 				onAdd={() => addItem("education", emptyEducation())}
 				onMove={moveSection}
 			>
@@ -350,6 +398,7 @@ export const ResumeEditor = () => {
 		skills: (
 			<SectionCard
 				section="skills"
+				library={picker("skill", "skills")}
 				onAdd={() => addItem("skills", emptySkillGroup())}
 				onMove={moveSection}
 			>
@@ -398,6 +447,7 @@ export const ResumeEditor = () => {
 		languages: (
 			<SectionCard
 				section="languages"
+				library={picker("language", "languages")}
 				onAdd={() => addItem("languages", emptyLanguage())}
 				onMove={moveSection}
 			>
@@ -441,6 +491,7 @@ export const ResumeEditor = () => {
 		links: (
 			<SectionCard
 				section="links"
+				library={picker("link", "links")}
 				onAdd={() => addItem("links", emptyLink())}
 				onMove={moveSection}
 			>
@@ -504,6 +555,7 @@ export const ResumeEditor = () => {
 		references: (
 			<SectionCard
 				section="references"
+				library={picker("reference", "references")}
 				onAdd={() => addItem("references", emptyReference())}
 				onMove={moveSection}
 			>
@@ -590,10 +642,35 @@ export const ResumeEditor = () => {
 
 	return (
 		<div className="grid gap-4">
-			<AccentPicker
-				value={content.accent}
-				onChange={(accent) => patch({ accent })}
-			/>
+			<div className="flex flex-wrap items-center gap-3">
+				<AccentPicker
+					value={content.accent}
+					onChange={(accent) => patch({ accent })}
+				/>
+
+				{/* What the template prints its own words in, and which side of a
+				    library entry gets copied when one is picked. */}
+				<div className="flex items-center gap-2">
+					<Label htmlFor="document-locale" className="text-muted-foreground">
+						Language
+					</Label>
+					<Select
+						value={locale}
+						onValueChange={(next) => patch({ locale: next as Locale })}
+					>
+						<SelectTrigger id="document-locale" size="sm">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{LOCALES.map((option) => (
+								<SelectItem key={option} value={option}>
+									{LOCALE_LABELS[option].name}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</div>
+			</div>
 
 			<Card>
 				<CardHeader>

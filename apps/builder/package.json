@@ -2,7 +2,7 @@
 	"name": "@resume/builder",
 	"private": true,
 	"version": "0.1.0",
-	"description": "Self-hosted CV and cover letter builder \u2014 structured editor, live PDF preview, AI writing assistance, and one-click PDF download.",
+	"description": "Self-hosted CV and cover letter builder — structured editor, live PDF preview, AI writing assistance, and one-click PDF download.",
 	"keywords": [
 		"resume",
 		"cv",
@@ -29,7 +29,7 @@
 		}
 	},
 	"scripts": {
-		"dev": "next dev --experimental-https",
+		"dev": "NODE_TLS_REJECT_UNAUTHORIZED=0 next dev --experimental-https",
 		"build": "next build",
 		"fonts": "bun run scripts/generate-inter-data.ts",
 		"start": "next start",
@@ -38,7 +38,8 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:push": "drizzle-kit push",
 		"db:studio": "drizzle-kit studio",
-		"create-user": "bun run scripts/create-user.ts"
+		"create-user": "bun run scripts/create-user.ts",
+		"seed-cms": "bun run scripts/seed-cms.ts"
 	},
 	"dependencies": {
 		"@dnd-kit/core": "^6.3.1",
@@ -46,6 +47,7 @@
 		"@dnd-kit/utilities": "^3.2.2",
 		"@neondatabase/serverless": "^1.1.0",
 		"@react-pdf/renderer": "^4.3.1",
+		"@resume/i18n": "workspace:^",
 		"@resume/pdf": "workspace:^",
 		"@resume/schemas": "workspace:^",
 		"@resume/ui": "workspace:^",

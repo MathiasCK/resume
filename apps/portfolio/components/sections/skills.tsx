@@ -2,14 +2,21 @@ import type { Locale } from "@resume/i18n";
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "~/components/ui/reveal";
 import { Section } from "~/components/ui/section";
-import { resumeFor } from "~/data/resume";
+import { getContent } from "~/lib/content";
 
-export const Skills = async ({ locale }: { locale: Locale }) => {
+export const Skills = async ({
+	locale,
+	index,
+}: {
+	locale: Locale;
+	index: string;
+}) => {
 	const t = await getTranslations({ locale, namespace: "skills" });
-	const { skills } = resumeFor(locale);
+	const { resume } = await getContent(locale);
+	const skills = resume?.skills ?? [];
 
 	return (
-		<Section id="skills" index="03" label={t("label")} title={t("title")}>
+		<Section id="skills" index={index} label={t("label")} title={t("title")}>
 			<div className="flex flex-col divide-y divide-border border-border border-t border-b">
 				{skills.map((group) => (
 					<Reveal

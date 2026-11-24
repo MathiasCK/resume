@@ -65,6 +65,16 @@ export const useResumeEditor = () => {
 		[update],
 	);
 
+	/** Bulk append — the library picker adds everything that was ticked at once. */
+	const addItems = useCallback(
+		<K extends ListKey>(key: K, items: ItemOf<K>[]) =>
+			update((previous) => ({
+				...previous,
+				[key]: [...previous[key], ...items] as ResumeContent[K],
+			})),
+		[update],
+	);
+
 	const updateItem = useCallback(
 		<K extends ListKey>(key: K, id: string, partial: Partial<ItemOf<K>>) =>
 			update((previous) => ({
@@ -96,7 +106,15 @@ export const useResumeEditor = () => {
 		[update],
 	);
 
-	return { content, patch, addItem, updateItem, removeItem, moveItem };
+	return {
+		content,
+		patch,
+		addItem,
+		addItems,
+		updateItem,
+		removeItem,
+		moveItem,
+	};
 };
 
 /* -------------------------------------------------------------------------- */

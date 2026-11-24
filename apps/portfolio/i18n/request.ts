@@ -1,13 +1,13 @@
 import type { Locale } from "@resume/i18n";
 import { createRequestConfig } from "@resume/i18n/server";
+import { getContent } from "~/lib/content";
 
 /**
- * Catalogs are plain JSON here — there is no editor behind them, and the copy
- * ships with the site. The locale comes from the route segment rather than a
- * header, so each language can still be prerendered.
+ * The catalog comes from the CMS, already merged over the copy that shipped
+ * with the build. The locale still comes from the route segment rather than a
+ * header, so both languages stay prerenderable.
  */
 export default createRequestConfig({
 	getLocale: (requestLocale) => requestLocale,
-	loadMessages: async (locale: Locale) =>
-		(await import(`../messages/${locale}.json`)).default,
+	loadMessages: async (locale: Locale) => (await getContent(locale)).messages,
 });

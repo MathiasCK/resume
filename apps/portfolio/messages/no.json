@@ -9,7 +9,9 @@
 		"experience": "Erfaring",
 		"skills": "Ferdigheter",
 		"contact": "Kontakt",
-		"home": "Til toppen"
+		"home": "Til toppen",
+		"background": "Bakgrunn",
+		"projects": "Prosjekter"
 	},
 	"common": {
 		"language": "Språk",
@@ -58,6 +60,10 @@
 	"skills": {
 		"label": "Ferdigheter",
 		"title": "Det jeg griper etter"
+	},
+	"projects": {
+		"label": "Prosjekter",
+		"title": "Ting jeg har levert"
 	},
 	"background": {
 		"label": "Bakgrunn",

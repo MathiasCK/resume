@@ -1,16 +1,15 @@
 import { Card, CardContent } from "@resume/ui/card";
 import { Skeleton } from "@resume/ui/skeleton";
-import { ThemeToggle } from "@resume/ui/theme-toggle";
 import { FileText, Mail } from "lucide-react";
 import Link from "next/link";
-import { type PropsWithChildren, Suspense } from "react";
+import { Suspense } from "react";
 import { rpc } from "#rpc";
 import { DocumentActions } from "~/components/document-actions";
 import {
 	NewDocumentButtons,
 	NewResumeButton,
 } from "~/components/new-document-buttons";
-import { SignOutButton } from "~/components/sign-out-button";
+import { PageShell } from "~/components/page-shell";
 
 const relative = (date: Date) => {
 	const minutes = Math.round((Date.now() - date.getTime()) / 60_000);
@@ -22,42 +21,32 @@ const relative = (date: Date) => {
 	return date.toLocaleDateString();
 };
 
-const Header = ({ children }: PropsWithChildren) => (
-	<header className="mb-8 flex flex-wrap items-center justify-between gap-3">
-		<div>
-			<h1 className="font-semibold text-2xl tracking-tight">Documents</h1>
-			<p className="text-muted-foreground text-sm">
-				Every CV and cover letter you've written.
-			</p>
-		</div>
-		<div className="flex items-center gap-2">{children}</div>
-	</header>
-);
+const TITLE = "Documents";
+const DESCRIPTION = "Every CV and cover letter you've written.";
 
 export const DocumentsPageSkeleton = () => (
-	<main className="mx-auto w-full max-w-5xl flex-1 p-6">
-		<Header>
-			<Skeleton className="h-9 w-64" />
-		</Header>
+	<PageShell
+		title={TITLE}
+		description={DESCRIPTION}
+		actions={<Skeleton className="h-9 w-44" />}
+	>
 		<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 			{[0, 1, 2].map((key) => (
 				<Skeleton key={key} className="h-28" />
 			))}
 		</div>
-	</main>
+	</PageShell>
 );
 
 const UnsuspendedDocumentsPage = async () => {
 	const documents = await rpc.documents.list();
 
 	return (
-		<main className="mx-auto w-full max-w-5xl flex-1 p-6">
-			<Header>
-				<NewDocumentButtons />
-				<ThemeToggle />
-				<SignOutButton />
-			</Header>
-
+		<PageShell
+			title={TITLE}
+			description={DESCRIPTION}
+			actions={<NewDocumentButtons />}
+		>
 			{documents.length ? (
 				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{documents.map((item) => (
@@ -103,7 +92,7 @@ const UnsuspendedDocumentsPage = async () => {
 					</CardContent>
 				</Card>
 			)}
-		</main>
+		</PageShell>
 	);
 };
 

@@ -16,7 +16,7 @@
 		"react-pdf"
 	],
 	"scripts": {
-		"dev": "next dev --experimental-https --port 8080",
+		"dev": "NODE_TLS_REJECT_UNAUTHORIZED=0 next dev --experimental-https --port 8080",
 		"build": "next build",
 		"start": "next start",
 		"typecheck": "tsc --noEmit"

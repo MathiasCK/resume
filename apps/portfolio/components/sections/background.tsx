@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { LanguageBar } from "~/components/ui/language-bar";
 import { Reveal } from "~/components/ui/reveal";
 import { Section } from "~/components/ui/section";
-import { resumeFor } from "~/data/resume";
+import { getContent } from "~/lib/content";
 
 /**
  * How much of a bar a stated level fills, in either language. Anything
@@ -24,13 +24,26 @@ const LEVELS: Record<string, number> = {
 	grunnleggende: 0.3,
 };
 
-export const Background = async ({ locale }: { locale: Locale }) => {
+export const Background = async ({
+	locale,
+	index,
+}: {
+	locale: Locale;
+	index: string;
+}) => {
 	const t = await getTranslations({ locale, namespace: "background" });
-	const { education, languages } = resumeFor(locale);
+	const { resume } = await getContent(locale);
+	const education = resume?.education ?? [];
+	const languages = resume?.languages ?? [];
 	const { dateLocale, present } = RESUME_TEXT[locale];
 
 	return (
-		<Section id="background" index="04" label={t("label")} title={t("title")}>
+		<Section
+			id="background"
+			index={index}
+			label={t("label")}
+			title={t("title")}
+		>
 			<div className="grid gap-12 sm:grid-cols-2 sm:gap-10">
 				<div>
 					<h3 className="font-mono text-muted-foreground text-xs uppercase tracking-[0.14em]">

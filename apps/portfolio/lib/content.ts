@@ -1,0 +1,59 @@
+import type { Locale } from "@resume/i18n";
+import {
+	type PublicContent,
+	publicContentSchema,
+	type SiteSettings,
+} from "@resume/schemas";
+import { mergeMessages, tryCatch } from "@resume/utils";
+import { cacheTag } from "next/cache";
+import { fallbackFor } from "~/data/fallback";
+import { contentTag } from "~/lib/constants";
+import { env } from "~/lib/env";
+
+export type Content = PublicContent & { site: SiteSettings };
+
+/**
+ * Everything on the page, for one language, from the CMS in the builder.
+ *
+ * Cached by tag rather than by time: the builder calls `/api/revalidate` the
+ * moment something is saved, so the site is as fresh as the last edit without
+ * polling for changes that mostly never come.
+ *
+ * A failure here is never an error page. The copy and CV that shipped with the
+ * build stand in, so the portfolio renders correctly even if the builder is
+ * mid-deploy, the database is asleep, or this is a preview with no CMS behind
+ * it at all. That also means the first build of a new environment works before
+ * anything has been seeded.
+ */
+export const getContent = async (locale: Locale): Promise<Content> => {
+	"use cache";
+	cacheTag(contentTag(locale));
+
+	const fallback = fallbackFor(locale);
+
+	const [content, error] = await tryCatch(async () => {
+		const response = await fetch(
+			`${env.NEXT_PUBLIC_BUILDER_URL}/api/public/content/${locale}`,
+		);
+
+		if (!response.ok) throw new Error(`Content responded ${response.status}`);
+
+		return publicContentSchema.parse(await response.json());
+	});
+
+	if (error) {
+		console.warn("Falling back to the bundled content", { locale, error });
+
+		return fallback;
+	}
+
+	return {
+		...content,
+		// The CMS catalog is an override, not a replacement: a key nobody has
+		// translated yet still renders the words that shipped with the build.
+		messages: mergeMessages(fallback.messages, content.messages),
+		resume: content.resume ?? fallback.resume,
+		cvUrl: content.cvUrl ?? fallback.cvUrl,
+		site: content.site ?? fallback.site,
+	};
+};
