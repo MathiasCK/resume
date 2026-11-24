@@ -38,7 +38,18 @@ export const revalidateContent = async (locales: Locale[] = [...LOCALES]) => {
 
 	for (const tag of contentTags) revalidateTag(tag, "max");
 
-	if (!env.PORTFOLIO_URL || !env.REVALIDATE_SECRET) return;
+	// Loudly, not silently: without these the CMS looks like it saved and the
+	// site never changes, which is indistinguishable from a caching bug. The
+	// save itself still succeeded, so this warns rather than throws.
+	if (!env.PORTFOLIO_URL || !env.REVALIDATE_SECRET) {
+		console.warn(
+			"Saved, but the portfolio was not revalidated: " +
+				`${!env.PORTFOLIO_URL ? "PORTFOLIO_URL" : "REVALIDATE_SECRET"} is not set. ` +
+				"The site will update when its own cache lapses.",
+		);
+
+		return;
+	}
 
 	await sendRevalidate({
 		origin: env.PORTFOLIO_URL,

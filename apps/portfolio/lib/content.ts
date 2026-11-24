@@ -32,11 +32,19 @@ export const getContent = async (locale: Locale): Promise<Content> => {
 	const fallback = fallbackFor(locale);
 
 	const [content, error] = await tryCatch(async () => {
-		const response = await fetch(
-			`${env.NEXT_PUBLIC_BUILDER_URL}/api/public/content/${locale}`,
+		// Built with `URL` rather than string concatenation: the origin is
+		// configuration, and one that arrives with a path or a trailing slash
+		// would otherwise produce a 404 that looks exactly like a stale cache.
+		const url = new URL(
+			`/api/public/content/${locale}`,
+			env.NEXT_PUBLIC_BUILDER_URL,
 		);
 
-		if (!response.ok) throw new Error(`Content responded ${response.status}`);
+		const response = await fetch(url);
+
+		if (!response.ok) {
+			throw new Error(`Content responded ${response.status} for ${url}`);
+		}
 
 		return publicContentSchema.parse(await response.json());
 	});
