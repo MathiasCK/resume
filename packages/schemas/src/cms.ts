@@ -100,16 +100,74 @@ export const publishedCvId = (site: SiteSettings, locale: Locale) =>
 /*                                  Projects                                  */
 /* -------------------------------------------------------------------------- */
 
-/** The editable body of a project — the per-row columns live on the table. */
-export const projectContentSchema = z.object({
-	title: localizedSchema,
-	blurb: localizedSchema,
-	role: localizedSchema,
-	year: z.string().default(""),
+/**
+ * What a project link points at. Only `other` needs a label typed — the rest
+ * name themselves, so the common case is pasting a URL and nothing else.
+ */
+export const PROJECT_LINK_KINDS = [
+	"website",
+	"repo",
+	"article",
+	"other",
+] as const;
+
+export const projectLinkKindSchema = z.enum(PROJECT_LINK_KINDS);
+
+export type ProjectLinkKind = z.infer<typeof projectLinkKindSchema>;
+
+export const PROJECT_LINK_LABELS: Record<ProjectLinkKind, string> = {
+	website: "Live site",
+	repo: "GitHub",
+	article: "Write-up",
+	other: "Link",
+};
+
+export const projectLinkSchema = z.object({
+	id: z.string().default(() => newId()),
+	kind: projectLinkKindSchema.default("website"),
+	/** Overrides the kind's own name; blank means use it. */
+	label: z.string().default(""),
 	url: z.string().default(""),
-	imageUrl: z.string().default(""),
-	stack: z.array(z.string()).default([]),
 });
+
+export type ProjectLink = z.infer<typeof projectLinkSchema>;
+
+export const emptyProjectLink = (
+	kind: ProjectLinkKind = "website",
+): ProjectLink => projectLinkSchema.parse({ kind });
+
+export const projectLinkLabel = (link: ProjectLink) =>
+	link.label || PROJECT_LINK_LABELS[link.kind];
+
+/**
+ * Projects used to carry a single `url`. Rows written before links existed
+ * still hold it, so it's folded into the list on read and written back in the
+ * new shape on the next save — no migration, no re-entering a link by hand.
+ */
+const withLegacyUrl = (raw: unknown) => {
+	if (typeof raw !== "object" || raw === null) return raw;
+
+	const { url, ...rest } = raw as { url?: unknown; links?: unknown };
+
+	if (typeof url !== "string" || !url) return rest;
+	if (Array.isArray(rest.links) && rest.links.length > 0) return rest;
+
+	return { ...rest, links: [{ kind: "website", url }] };
+};
+
+/** The editable body of a project — the per-row columns live on the table. */
+export const projectContentSchema = z.preprocess(
+	withLegacyUrl,
+	z.object({
+		title: localizedSchema,
+		blurb: localizedSchema,
+		role: localizedSchema,
+		year: z.string().default(""),
+		links: z.array(projectLinkSchema).default([]),
+		imageUrl: z.string().default(""),
+		stack: z.array(z.string()).default([]),
+	}),
+);
 
 export type ProjectContent = z.infer<typeof projectContentSchema>;
 
@@ -123,7 +181,7 @@ export const resolvedProjectSchema = z.object({
 	blurb: z.string(),
 	role: z.string(),
 	year: z.string(),
-	url: z.string(),
+	links: z.array(projectLinkSchema),
 	imageUrl: z.string(),
 	stack: z.array(z.string()),
 });
@@ -140,7 +198,9 @@ export const resolveProject = (
 	blurb: pickLocale(content.blurb, locale),
 	role: pickLocale(content.role, locale),
 	year: content.year,
-	url: content.url,
+	// Only the ones actually filled in — a half-typed link shouldn't reach the
+	// site as an empty pill.
+	links: content.links.filter((link) => link.url),
 	imageUrl: content.imageUrl,
 	stack: content.stack,
 });

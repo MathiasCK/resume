@@ -1,15 +1,30 @@
 "use client";
 
 import { LOCALE_LABELS, LOCALES } from "@resume/i18n";
-import type { Localized, ProjectContent } from "@resume/schemas";
+import {
+	emptyProjectLink,
+	type Localized,
+	PROJECT_LINK_KINDS,
+	PROJECT_LINK_LABELS,
+	type ProjectContent,
+	type ProjectLink,
+	type ProjectLinkKind,
+} from "@resume/schemas";
 import { Button } from "@resume/ui/button";
 import { Card, CardContent } from "@resume/ui/card";
 import { Input } from "@resume/ui/input";
 import { Label } from "@resume/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@resume/ui/select";
 import { Switch } from "@resume/ui/switch";
 import { Textarea } from "@resume/ui/textarea";
 import { move } from "@resume/utils";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { rpc } from "#rpc";
@@ -61,6 +76,98 @@ const LocalizedField = ({
 					</div>
 				))}
 			</div>
+		</div>
+	);
+};
+
+/**
+ * The links a project hands out — a live site, a repo, a write-up. The kind
+ * names the link on the site, so a label is only asked for when the kind
+ * can't ("Other").
+ */
+const LinksField = ({
+	links,
+	onChange,
+}: {
+	links: ProjectLink[];
+	onChange: (next: ProjectLink[]) => void;
+}) => {
+	const edit = (id: string, patch: Partial<ProjectLink>) =>
+		onChange(
+			links.map((link) => (link.id === id ? { ...link, ...patch } : link)),
+		);
+
+	return (
+		<div className="grid gap-2">
+			<Label>Links</Label>
+
+			{links.map((link) => (
+				<div key={link.id} className="flex flex-wrap items-center gap-2">
+					<Select
+						value={link.kind}
+						onValueChange={(kind) =>
+							edit(link.id, { kind: kind as ProjectLinkKind })
+						}
+					>
+						<SelectTrigger className="w-36" aria-label="Link type">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{PROJECT_LINK_KINDS.map((kind) => (
+								<SelectItem key={kind} value={kind}>
+									{PROJECT_LINK_LABELS[kind]}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+
+					{link.kind === "other" && (
+						<Input
+							className="w-36"
+							placeholder="Label"
+							aria-label="Link label"
+							value={link.label}
+							onChange={(event) => edit(link.id, { label: event.target.value })}
+						/>
+					)}
+
+					<Input
+						className="min-w-48 flex-1"
+						placeholder="https://…"
+						aria-label="Link URL"
+						value={link.url}
+						onChange={(event) => edit(link.id, { url: event.target.value })}
+					/>
+
+					<Button
+						variant="ghost"
+						size="icon"
+						aria-label="Remove link"
+						onClick={() =>
+							onChange(links.filter((other) => other.id !== link.id))
+						}
+					>
+						<X className="size-4" />
+					</Button>
+				</div>
+			))}
+
+			<Button
+				variant="outline"
+				size="sm"
+				className="justify-self-start"
+				onClick={() =>
+					onChange([
+						...links,
+						// The second link on a project is almost always the repo, so the
+						// kind is guessed off what's already there.
+						emptyProjectLink(links.length === 0 ? "website" : "repo"),
+					])
+				}
+			>
+				<Plus className="size-4" />
+				Add link
+			</Button>
 		</div>
 	);
 };
@@ -180,18 +287,16 @@ const ProjectCard = ({
 						onChange={(event) => edit({ year: event.target.value })}
 					/>
 					<TextField
-						label="Link"
+						label="Image URL"
 						placeholder="https://…"
-						value={content.url}
-						onChange={(event) => edit({ url: event.target.value })}
+						value={content.imageUrl}
+						onChange={(event) => edit({ imageUrl: event.target.value })}
 					/>
 				</div>
 
-				<TextField
-					label="Image URL"
-					placeholder="https://…"
-					value={content.imageUrl}
-					onChange={(event) => edit({ imageUrl: event.target.value })}
+				<LinksField
+					links={content.links}
+					onChange={(links) => edit({ links })}
 				/>
 
 				<TextField
