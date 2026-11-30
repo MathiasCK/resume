@@ -64,7 +64,7 @@ apps/builder/
 └── proxy.ts                  # 🔒 cookie-level auth gate
 ```
 
-Shared helpers live outside the app in [`packages/utils`](../../packages/utils) (`@resume/utils`).
+Shared helpers live outside the app in [`packages/utils`](../../packages/utils) (`@resume/utils`); `tryCatch` comes from the standalone [`@mcko/utils`](https://www.npmjs.com/package/@mcko/utils).
 
 ## 🚀 Technology stack
 

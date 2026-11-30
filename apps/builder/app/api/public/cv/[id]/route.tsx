@@ -1,7 +1,8 @@
+import { tryCatch } from "@mcko/utils";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { ResumeDocument, registerFonts } from "@resume/pdf";
 import { parseContent, type ResumeContent } from "@resume/schemas";
-import { slugify, tryCatch } from "@resume/utils";
+import { slugify } from "@resume/utils";
 import { eq } from "drizzle-orm";
 import { db } from "~/lib/db";
 import { document } from "~/lib/db/schema";

@@ -2,7 +2,7 @@
 	"name": "@resume/worker",
 	"private": true,
 	"version": "0.1.0",
-	"description": "The revalidation hub \u2014 the CMS tells this Worker that content changed, and it fans the news out to every site that renders it, with retries.",
+	"description": "The revalidation hub — the CMS tells this Worker that content changed, and it fans the news out to every site that renders it, with retries.",
 	"keywords": [
 		"resume",
 		"cloudflare",
@@ -19,6 +19,7 @@
 		"types": "wrangler types"
 	},
 	"dependencies": {
+		"@mcko/utils": "^0.1.0",
 		"@resume/utils": "workspace:^",
 		"hono": "^4.6.14",
 		"ofetch": "^1.4.1"

@@ -10,6 +10,7 @@ A [Turborepo](https://turbo.build/repo) monorepo on [Bun](https://bun.sh) worksp
 | --- | --- |
 | [`apps/builder`](apps/builder) | `@resume/builder` — the Next.js builder: structured CV + cover letter editor, live PDF preview that *is* the downloaded file, AI writing help, many saved documents, invite-only auth on Neon. |
 | [`apps/portfolio`](apps/portfolio) | `@resume/portfolio` — the personal site: one scroll-animated page (GSAP) telling the CV's story in English or Norwegian, with a "Download CV" button that renders a chosen version, in the chosen language, through the builder's own PDF templates. |
+| [`apps/worker`](apps/worker) | `@resume/worker` — the revalidation hub: a Cloudflare Worker that takes the builder's "this changed" call, queues it, and fans it out to every site that renders the content, with retries. |
 
 | Package | What it is |
 | --- | --- |
@@ -17,9 +18,11 @@ A [Turborepo](https://turbo.build/repo) monorepo on [Bun](https://bun.sh) worksp
 | [`packages/schemas`](packages/schemas) | `@resume/schemas` — what a CV and a cover letter *are*: zod schemas, inferred types, accents, factories. |
 | [`packages/pdf`](packages/pdf) | `@resume/pdf` — the printed templates. One per document kind, shared by both apps. |
 | [`packages/ui`](packages/ui) | `@resume/ui` — the design system: one Tailwind theme, one set of shadcn primitives. |
-| [`packages/utils`](packages/utils) | `@resume/utils` — shared helpers (`tryCatch`, `cn`, date and slug formatting). |
+| [`packages/utils`](packages/utils) | `@resume/utils` — shared helpers (`cn`, date and slug formatting, message flattening). |
 
 Everything shared lives in `packages/`, consumed straight from source with no build step. The rule the repo follows: **if both apps need it, it is not allowed to live in an app.**
+
+The one shared helper that is *not* a workspace package is [`@mcko/utils`](https://www.npmjs.com/package/@mcko/utils) — `tryCatch`, published separately and installed per app, since it is useful well outside this repo.
 
 ## 📁 Project structure
 
@@ -54,7 +57,7 @@ resume/
 │   ├── schemas/              # 🧬 @resume/schemas — the document shape (zod)
 │   ├── pdf/                  # 🖨️  @resume/pdf — the printed templates
 │   ├── ui/                   # 🎨 @resume/ui — theme.css + shadcn primitives
-│   └── utils/                # 🧰 @resume/utils — tryCatch, cn, formatting, messages
+│   └── utils/                # 🧰 @resume/utils — cn, formatting, messages
 │
 ├── package.json              # 🧰 Root workspace + Turbo scripts
 ├── turbo.json                # ⚙️  Turborepo task pipeline
@@ -133,8 +136,9 @@ Each workspace documents itself. Start there for anything beyond the overview ab
 | --- | --- |
 | [`apps/builder/README.md`](apps/builder/README.md) | The document model, the server-component/client-leaf split, the srpc layer, how editing and autosave work, env vars and deployment. |
 | [`apps/portfolio/README.md`](apps/portfolio/README.md) | The sections, the motion primitives and the reduced-motion gate, how the "Download CV" route works, and where the placeholder content lives. |
+| [`apps/worker/README.md`](apps/worker/README.md) | Why revalidation goes through a queue, the endpoints, the secrets and queue bindings, and how to add another site to the fan-out. |
 | [`packages/i18n/README.md`](packages/i18n/README.md) | The locales, the entry points, and where the locale comes from. |
 | [`packages/schemas/README.md`](packages/schemas/README.md) | The document schema, the localized section labels, and why it is a package. |
 | [`packages/pdf/README.md`](packages/pdf/README.md) | The templates, server vs. browser rendering, and the font requirement. |
 | [`packages/ui/README.md`](packages/ui/README.md) | The theme, the `@source` rule Tailwind needs, and adding a shadcn component. |
-| [`packages/utils/README.md`](packages/utils/README.md) | `tryCatch`, `cn`, date formatting. |
+| [`packages/utils/README.md`](packages/utils/README.md) | `cn`, date formatting, message flattening. |

@@ -1,3 +1,4 @@
+import { tryCatch } from "@mcko/utils";
 import type { Locale } from "@resume/i18n";
 import {
 	emptySite,
@@ -5,7 +6,7 @@ import {
 	publicContentSchema,
 	type SiteSettings,
 } from "@resume/schemas";
-import { mergeMessages, tryCatch } from "@resume/utils";
+import { mergeMessages } from "@resume/utils";
 import { cacheTag } from "next/cache";
 import { contentTag } from "~/lib/constants";
 import { env } from "~/lib/env";

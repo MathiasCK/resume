@@ -1,5 +1,5 @@
+import { tryCatch } from "@mcko/utils";
 import { Skeleton } from "@resume/ui/skeleton";
-import { tryCatch } from "@resume/utils";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { rpc } from "#rpc";
