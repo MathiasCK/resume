@@ -1,11 +1,16 @@
-import { createSRPCCaller } from "@srpc/core/server";
+import { tryCatch } from "@mcko/utils";
+import type { RouterClient } from "@mrpc/core";
+import { createCaller } from "@mrpc/core/server";
 import { headers } from "next/headers";
-import { type AppRouter, appRouter } from "~/data/routes/router";
+import { appRouter } from "~/data/routes";
 import { auth } from "~/lib/auth";
 
-export const rpc = createSRPCCaller<AppRouter>({
-	router: appRouter,
-	createContext: async () => ({
-		session: await auth.api.getSession({ headers: await headers() }),
-	}),
+export const rpc: RouterClient<typeof appRouter> = createCaller(appRouter, {
+	context: async () => {
+		const [session] = await tryCatch(
+			auth.api.getSession({ headers: await headers() }),
+		);
+
+		return { session: session ?? null };
+	},
 });

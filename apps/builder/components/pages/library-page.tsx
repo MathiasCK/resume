@@ -20,7 +20,7 @@ export const LibraryPageSkeleton = () => (
 );
 
 const UnsuspendedLibraryPage = async () => {
-	const entries = await rpc.library.list();
+	const entries = await rpc.library.list({});
 
 	return (
 		<PageShell title={TITLE} description={DESCRIPTION}>

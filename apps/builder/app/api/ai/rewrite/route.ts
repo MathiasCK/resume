@@ -6,7 +6,7 @@ import { auth } from "~/lib/auth";
 export const maxDuration = 60;
 
 /**
- * Short, one-shot rewrites. Not behind `/api/srpc`, so — like every route
+ * Short, one-shot rewrites. Not behind `/api/rpc`, so — like every route
  * handler here — it authenticates itself.
  */
 export const POST = async (request: Request) => {

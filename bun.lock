@@ -16,6 +16,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@mcko/utils": "^0.1.0",
+        "@mrpc/core": "^0.5.0",
         "@neondatabase/serverless": "^1.1.0",
         "@react-pdf/renderer": "^4.3.1",
         "@resume/i18n": "workspace:^",
@@ -23,7 +24,6 @@
         "@resume/schemas": "workspace:^",
         "@resume/ui": "workspace:^",
         "@resume/utils": "workspace:^",
-        "@srpc/core": "npm:@jsr/srpc__core@^0.0.8",
         "@t3-oss/env-core": "^0.13.11",
         "@tanstack/react-query": "^5.101.4",
         "@vercel/blob": "^2.9.0",
@@ -40,7 +40,6 @@
         "radix-ui": "^1.8.1",
         "react": "19.3.0",
         "react-dom": "19.3.0",
-        "seroval": "^1.6.2",
         "server-only": "^0.0.1",
         "sonner": "^1.7.4",
         "tailwind-merge": "^2.6.1",
@@ -405,6 +404,8 @@
 
     "@mcko/utils": ["@mcko/utils@0.1.0", "", {}, "sha512-O9NV7MnZ5wDz+JlPvqy05gvJO9E4LzsDaoxbAWt4JpaE/qs6x2KURSp7Jia6JatGmKKDDpmpB7OHWd27oXeK3w=="],
 
+    "@mrpc/core": ["@mrpc/core@0.5.0", "", {}, "sha512-y73BMQrJcDvQqc7FcArgqS6w4yZorbhMXhpMVMf6vceol2Tj7OYu4tf7rdkLrQU8R5E4gL/p0B0s59wehG7JHQ=="],
+
     "@neondatabase/serverless": ["@neondatabase/serverless@1.2.1", "", {}, "sha512-PI2JjuyEFE7oZDTkV/s6WP4KEceCwnjQHClfunhysuIATtvcVTBLdA4UgHTnJo7C0mkK+OZ6U7SV1NDnYa0HgA=="],
 
     "@next/env": ["@next/env@16.4.6", "", {}, "sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA=="],
@@ -630,8 +631,6 @@
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
-
-    "@srpc/core": ["@jsr/srpc__core@0.0.8", "https://npm.jsr.io/~/11/@jsr/srpc__core/0.0.8.tgz", {}, "sha512-Aikpjuf5kqpcmsF6jm/V1t5T2cRJlmCATfiLqnbTo/oxXu28mvFv4Mo2IM30w896i52nWmmWLUMbNj47UJjePQ=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
@@ -1064,8 +1063,6 @@
     "scheduler": ["scheduler@0.28.0", "", {}, "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="],
 
     "semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
-
-    "seroval": ["seroval@1.8.2", "", {}, "sha512-zmMxi/9MdLK1MKazLmIP6Rk39RuK0Xydd+QHeOYntS37olJeTjB3+nwVj4ce/ZWiZJeRhcO5htfxt0mUzQBscQ=="],
 
     "server-only": ["server-only@0.0.1", "", {}, "sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA=="],
 

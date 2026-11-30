@@ -1,18 +1,18 @@
+import { type InferRouterOutputs, RPCError } from "@mrpc/core";
 import {
 	emptyLibraryEntry,
-	type LibraryContent,
-	type LibraryKind,
 	libraryContentSchema,
 	libraryKindSchema,
 } from "@resume/schemas";
-import { type InferRouterOutputs, SRPCError } from "@srpc/core";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { requireUser, s } from "~/data/srpc";
+import { z } from "zod";
+import { authedProcedure, requireUser } from "~/data";
 import { db } from "~/lib/db";
 import { libraryEntry } from "~/lib/db/schema";
 import { revalidateContent } from "~/lib/revalidate";
 
-const notFound = () => new SRPCError("Library entry not found", "NOT_FOUND");
+const notFound = () =>
+	new RPCError("NOT_FOUND", { message: "Library entry not found" });
 
 const parseRow = <T extends { content: unknown }>(row: T) => ({
 	...row,
@@ -27,105 +27,107 @@ const parseRow = <T extends { content: unknown }>(row: T) => ({
  * Picking an entry into a CV copies it, so a document that already quoted an
  * entry is deliberately left alone when that entry later changes.
  */
-export const libraryRouter = s.router({
+export const libraryRouter = {
 	/** Everything, or one kind — the picker asks for the kind it is filling. */
-	list: async (ctx, kind?: LibraryKind) => {
-		const userId = requireUser(ctx);
+	list: authedProcedure
+		.input(z.object({ kind: libraryKindSchema.optional() }))
+		.handler(async ({ context, input: { kind } }) => {
+			const userId = requireUser(context);
 
-		const rows = await db
-			.select()
-			.from(libraryEntry)
-			.where(
-				kind
-					? and(
-							eq(libraryEntry.userId, userId),
-							eq(libraryEntry.kind, libraryKindSchema.parse(kind)),
-						)
-					: eq(libraryEntry.userId, userId),
-			)
-			.orderBy(asc(libraryEntry.kind), asc(libraryEntry.sortIndex));
+			const rows = await db
+				.select()
+				.from(libraryEntry)
+				.where(
+					kind
+						? and(eq(libraryEntry.userId, userId), eq(libraryEntry.kind, kind))
+						: eq(libraryEntry.userId, userId),
+				)
+				.orderBy(asc(libraryEntry.kind), asc(libraryEntry.sortIndex));
 
-		return rows.map(parseRow);
-	},
+			return rows.map(parseRow);
+		}),
 
-	create: async (ctx, { kind }: { kind: LibraryKind }) => {
-		const userId = requireUser(ctx);
-		const parsedKind = libraryKindSchema.parse(kind);
+	create: authedProcedure
+		.input(z.object({ kind: libraryKindSchema }))
+		.handler(async ({ context, input: { kind } }) => {
+			const userId = requireUser(context);
 
-		const [{ next } = { next: 0 }] = await db
-			.select({
-				next: sql<number>`coalesce(max(${libraryEntry.sortIndex}), -1) + 1`,
-			})
-			.from(libraryEntry)
-			.where(
-				and(eq(libraryEntry.userId, userId), eq(libraryEntry.kind, parsedKind)),
+			const [{ next } = { next: 0 }] = await db
+				.select({
+					next: sql<number>`coalesce(max(${libraryEntry.sortIndex}), -1) + 1`,
+				})
+				.from(libraryEntry)
+				.where(
+					and(eq(libraryEntry.userId, userId), eq(libraryEntry.kind, kind)),
+				);
+
+			// The whole row, not just its id: the editor appends what comes back
+			// straight into its list, so adding an entry is one round trip and the
+			// new card is ready to type into.
+			const [row] = await db
+				.insert(libraryEntry)
+				.values({
+					userId,
+					kind,
+					sortIndex: next,
+					content: emptyLibraryEntry(kind),
+				})
+				.returning();
+
+			await revalidateContent();
+
+			return parseRow(row);
+		}),
+
+	update: authedProcedure
+		.input(z.object({ id: z.string(), content: libraryContentSchema }))
+		.handler(async ({ context, input: { id, content } }) => {
+			const userId = requireUser(context);
+
+			const [updated] = await db
+				.update(libraryEntry)
+				.set({ content, updatedAt: new Date() })
+				.where(and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId)))
+				.returning({ updatedAt: libraryEntry.updatedAt });
+
+			if (!updated) throw notFound();
+
+			await revalidateContent();
+
+			return updated;
+		}),
+
+	remove: authedProcedure
+		.input(z.object({ id: z.string() }))
+		.handler(async ({ context, input: { id } }) => {
+			const userId = requireUser(context);
+
+			await db
+				.delete(libraryEntry)
+				.where(and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId)));
+
+			await revalidateContent();
+		}),
+
+	reorder: authedProcedure
+		.input(z.object({ ids: z.array(z.string()) }))
+		.handler(async ({ context, input: { ids } }) => {
+			const userId = requireUser(context);
+
+			await Promise.all(
+				ids.map((id, sortIndex) =>
+					db
+						.update(libraryEntry)
+						.set({ sortIndex })
+						.where(
+							and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId)),
+						),
+				),
 			);
 
-		// The whole row, not just its id: the editor appends what comes back
-		// straight into its list, so adding an entry is one round trip and the
-		// new card is ready to type into.
-		const [row] = await db
-			.insert(libraryEntry)
-			.values({
-				userId,
-				kind: parsedKind,
-				sortIndex: next,
-				content: emptyLibraryEntry(parsedKind),
-			})
-			.returning();
-
-		await revalidateContent();
-
-		return parseRow(row);
-	},
-
-	update: async (
-		ctx,
-		{ id, content }: { id: string; content: LibraryContent },
-	) => {
-		const userId = requireUser(ctx);
-
-		const [updated] = await db
-			.update(libraryEntry)
-			.set({
-				content: libraryContentSchema.parse(content),
-				updatedAt: new Date(),
-			})
-			.where(and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId)))
-			.returning({ updatedAt: libraryEntry.updatedAt });
-
-		if (!updated) throw notFound();
-
-		await revalidateContent();
-
-		return updated;
-	},
-
-	remove: async (ctx, { id }: { id: string }) => {
-		const userId = requireUser(ctx);
-
-		await db
-			.delete(libraryEntry)
-			.where(and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId)));
-
-		await revalidateContent();
-	},
-
-	reorder: async (ctx, { ids }: { ids: string[] }) => {
-		const userId = requireUser(ctx);
-
-		await Promise.all(
-			ids.map((id, sortIndex) =>
-				db
-					.update(libraryEntry)
-					.set({ sortIndex })
-					.where(and(eq(libraryEntry.id, id), eq(libraryEntry.userId, userId))),
-			),
-		);
-
-		await revalidateContent();
-	},
-});
+			await revalidateContent();
+		}),
+};
 
 export type LibraryRoute = InferRouterOutputs<typeof libraryRouter>;
 export type StoredLibraryEntry = LibraryRoute["list"][number];

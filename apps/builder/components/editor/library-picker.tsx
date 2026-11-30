@@ -98,7 +98,7 @@ export const LibraryPicker = <K extends keyof Picked>({
 
 	const { data: entries, isPending } = useQuery({
 		queryKey: [LIBRARY_QUERY_KEY, kind],
-		queryFn: () => rpc.library.list(kind),
+		queryFn: () => rpc.library.list({ kind }),
 		// Only fetched once the dialog is actually opened — six pickers on a page
 		// shouldn't be six requests nobody asked for.
 		enabled: open,

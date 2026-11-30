@@ -1,19 +1,21 @@
+import type { InferRouterOutputs } from "@mrpc/core";
 import type { Locale } from "@resume/i18n";
+import { LOCALES } from "@resume/i18n";
 import { nestMessages } from "@resume/utils";
-import type { InferRouterOutputs } from "@srpc/core";
 import { eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
-import { requireUser, s } from "~/data/srpc";
+import { z } from "zod";
+import { authedProcedure } from "~/data";
 import { MESSAGES_KEY, messagesTag } from "~/lib/constants";
 import { db } from "~/lib/db";
 import { message } from "~/lib/db/schema";
 import { revalidateContent } from "~/lib/revalidate";
 
-export const messagesRouter = s.router({
-	/** Every key with each language's value beside it — what the editor lists. */
-	entries: async (ctx) => {
-		requireUser(ctx);
+const localeSchema = z.enum(LOCALES);
 
+export const messagesRouter = {
+	/** Every key with each language's value beside it — what the editor lists. */
+	entries: authedProcedure.handler(async () => {
 		const rows = await db.select().from(message);
 		const byKey = new Map<string, Partial<Record<Locale, string>>>();
 
@@ -27,10 +29,10 @@ export const messagesRouter = s.router({
 		return [...byKey.entries()]
 			.map(([key, values]) => ({ key, values }))
 			.sort((a, b) => a.key.localeCompare(b.key));
-	},
+	}),
 
 	/** One language's catalog, nested and cached — what the site renders from. */
-	getCatalog: async (_ctx, locale: Locale) =>
+	getCatalog: authedProcedure.input(localeSchema).handler(({ input: locale }) =>
 		unstable_cache(
 			async () => {
 				const rows = await db
@@ -45,47 +47,48 @@ export const messagesRouter = s.router({
 			[MESSAGES_KEY, locale],
 			{ tags: [messagesTag(locale)] },
 		)(),
+	),
 
-	upsert: async (
-		ctx,
-		{ locale, key, value }: { locale: Locale; key: string; value: string },
-	) => {
-		requireUser(ctx);
+	upsert: authedProcedure
+		.input(
+			z.object({
+				locale: localeSchema,
+				key: z.string(),
+				value: z.string(),
+			}),
+		)
+		.handler(async ({ input: { locale, key, value } }) => {
+			await db
+				.insert(message)
+				.values({ locale, key, value })
+				.onConflictDoUpdate({
+					target: [message.locale, message.key],
+					set: { value, updatedAt: new Date() },
+				});
 
-		await db
-			.insert(message)
-			.values({ locale, key, value })
-			.onConflictDoUpdate({
-				target: [message.locale, message.key],
-				set: { value, updatedAt: new Date() },
-			});
-
-		await revalidateContent([locale]);
-	},
+			await revalidateContent([locale]);
+		}),
 
 	/** Removes the key in every language — a key exists for all of them or none. */
-	deleteKey: async (ctx, key: string) => {
-		requireUser(ctx);
+	deleteKey: authedProcedure
+		.input(z.string())
+		.handler(async ({ input: key }) => {
+			await db.delete(message).where(eq(message.key, key));
 
-		await db.delete(message).where(eq(message.key, key));
+			await revalidateContent();
+		}),
 
-		await revalidateContent();
-	},
+	renameKey: authedProcedure
+		.input(z.object({ oldKey: z.string(), newKey: z.string() }))
+		.handler(async ({ input: { oldKey, newKey } }) => {
+			await db
+				.update(message)
+				.set({ key: newKey, updatedAt: new Date() })
+				.where(eq(message.key, oldKey));
 
-	renameKey: async (
-		ctx,
-		{ oldKey, newKey }: { oldKey: string; newKey: string },
-	) => {
-		requireUser(ctx);
-
-		await db
-			.update(message)
-			.set({ key: newKey, updatedAt: new Date() })
-			.where(eq(message.key, oldKey));
-
-		await revalidateContent();
-	},
-});
+			await revalidateContent();
+		}),
+};
 
 export type MessagesRoute = InferRouterOutputs<typeof messagesRouter>;
 export type MessageEntry = MessagesRoute["entries"][number];

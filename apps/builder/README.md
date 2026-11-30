@@ -32,7 +32,7 @@ apps/builder/
 │   │   ├── photo/            # 🖼️  multipart upload → Vercel Blob
 │   │   ├── auth/[...all]/    # 🔑 Better Auth
 │   │   ├── public/           # 🌍 the portfolio's feed + the CV render (no session)
-│   │   └── srpc/[[...srpc]]/ # 🔌 srpc over HTTP
+│   │   └── rpc/[[...rest]]/  # 🔌 mrpc over HTTP
 │   ├── editor/[id]/          # ✏️  the editor — outside (app), it owns the window
 │   ├── sign-in/              #    also outside: nothing to navigate to yet
 │   ├── layout.tsx            # fonts, providers, toaster
@@ -45,10 +45,10 @@ apps/builder/
 │   ├── pdf/                  # 📄 the preview panel (templates → @resume/pdf)
 │   └── pages/                # one component per route (page.tsx is a re-export)
 ├── data/
-│   ├── routes/               # srpc routers
+│   ├── routes/               # mrpc routers + the appRouter they compose into
 │   ├── rpc.client.ts         # HTTP caller (client components)
 │   ├── rpc.server.ts         # in-process caller (server components)
-│   └── srpc.ts               # context + requireUser
+│   └── index.ts              # context, authedProcedure, requireUser
 ├── hooks/                    # TanStack mutations, editor atoms, autosave, AI
 ├── lib/
 │   ├── db/                   # 🗄️  Drizzle schema + Neon client
@@ -71,7 +71,7 @@ Shared helpers live outside the app in [`packages/utils`](../../packages/utils) 
 - **Runtime / package manager**: [Bun](https://bun.sh) ⚡
 - **Framework**: Next.js 16 (App Router, Cache Components) · React 19 · TypeScript
 - **UI**: [`@resume/ui`](../../packages/ui) — [Tailwind CSS v4](https://tailwindcss.com) (CSS-first config) + [shadcn/ui](https://ui.shadcn.com), shared with the portfolio · [dnd-kit](https://dndkit.com) · [sonner](https://sonner.emilkowal.ski)
-- **State / data**: [TanStack Query](https://tanstack.com/query) (mutations) · [Jotai](https://jotai.org) (the live document) · [srpc](https://jsr.io/@srpc/core) type-safe RPC
+- **State / data**: [TanStack Query](https://tanstack.com/query) (mutations) · [Jotai](https://jotai.org) (the live document) · [@mrpc/core](https://github.com/MathiasCK/mrpc) type-safe RPC
 - **Storage / auth**: [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
 - **PDF**: [@react-pdf/renderer](https://react-pdf.org)
 - **AI**: [Vercel AI SDK](https://ai-sdk.dev) 7 through the [AI Gateway](https://vercel.com/docs/ai-gateway)
@@ -178,11 +178,13 @@ openssl rand -base64 32 | vercel env add BETTER_AUTH_SECRET preview
 
 Pages are server components that call the in-process RPC caller and pass plain data down; `"use client"` sits on the leaves that genuinely need hooks (the editor shell, dropdowns, forms, the preview). Each page component follows the `Unsuspended*` convention — the exported component wraps the real one in `<Suspense>` with a matching `*Skeleton`, which is what `cacheComponents` wants for anything that reads a session. Route files are one-line re-exports: `export { DocumentsPage as default } from "~/components/pages/documents-page"`.
 
-### srpc, and the auth gap closed
+### mrpc, and the auth gap closed
 
-`import { rpc } from "#rpc"` resolves through the `imports` map in `package.json`: the `react-server` condition gets [`data/rpc.server.ts`](data/rpc.server.ts) (in-process, no HTTP hop), everything else gets [`data/rpc.client.ts`](data/rpc.client.ts) (HTTP to `/api/srpc`, `seroval` transformer). Types are identical on both sides.
+`import { rpc } from "#rpc"` resolves through the `imports` map in `package.json`: the `react-server` condition gets [`data/rpc.server.ts`](data/rpc.server.ts) (in-process, no HTTP hop), everything else gets [`data/rpc.client.ts`](data/rpc.client.ts) (HTTP to `/api/rpc`). Both are annotated `RouterClient<typeof appRouter>`, so the two transports drifting apart is a compile error rather than a runtime surprise — and mrpc's own wire format carries `Date` across HTTP, so there is no transformer to configure.
 
-Both callers build their context from a real Better Auth session, and every procedure starts with `requireUser(ctx)`, which returns the user id each query is then scoped by. There is no `internal: true` escape hatch — `/api/srpc` is reachable by anyone, so the procedures authenticate themselves. The route handlers under `/api/ai` aren't behind srpc at all and check `auth.api.getSession` by hand.
+Both callers build their context from a real Better Auth session. Every procedure is built from `authedProcedure`, whose middleware rejects a sessionless caller, and handlers that need the id their query is scoped by ask `requireUser(context)` for it — mrpc middleware guards but can't narrow the context, so the id is fetched rather than injected. There is no `internal: true` escape hatch — `/api/rpc` is reachable by anyone, so the procedures authenticate themselves. The route handlers under `/api/ai` aren't behind mrpc at all and check `auth.api.getSession` by hand.
+
+Inputs are zod schemas on `.input()`, validated *after* the middleware chain: an anonymous caller sending junk gets a `401`, not a `400` describing the input shape.
 
 ### The CMS is the same database, one layer up
 
@@ -210,7 +212,7 @@ The page is the opposite: [`resolveLibrary`](../../packages/schemas/src/cms.ts) 
 
 ### Photos live outside the document
 
-A photo is a row in a `photo` table plus a public blob; the document stores only the chosen URL in `profile.photoUrl`. That keeps the autosave payload small — a base64 image in the JSONB body would travel on every keystroke — and lets one upload be reused across CVs. Uploads go through [`app/api/photo`](app/api/photo/route.ts) (session-gated, 4 MB cap to stay under the Function body limit, namespaced `photos/<userId>/` so one account can't touch another's), while listing and deletion are srpc procedures. Deletion unsets the URL on any document referencing it in the same transaction-ish pass, then removes the blob.
+A photo is a row in a `photo` table plus a public blob; the document stores only the chosen URL in `profile.photoUrl`. That keeps the autosave payload small — a base64 image in the JSONB body would travel on every keystroke — and lets one upload be reused across CVs. Uploads go through [`app/api/photo`](app/api/photo/route.ts) (session-gated, 4 MB cap to stay under the Function body limit, namespaced `photos/<userId>/` so one account can't touch another's), while listing and deletion are mrpc procedures. Deletion unsets the URL on any document referencing it in the same transaction-ish pass, then removes the blob.
 
 The store is **public**: blob URLs are unguessable but not access-controlled, which is the same exposure as the photo on a CV you email out. A private store would mean presigning a URL on every preview render.
 

@@ -1,8 +1,9 @@
-import { createSRPCClient } from "@srpc/core/client";
-import * as transformer from "seroval";
-import type { AppRouter } from "~/data/routes/router";
+import type { RouterClient } from "@mrpc/core";
+import { createClient } from "@mrpc/core/client";
+import type { appRouter } from "~/data/routes";
 
-export const rpc = createSRPCClient<AppRouter>({
-	endpoint: "/api/srpc",
-	transformer,
+export const rpc: RouterClient<typeof appRouter> = createClient<
+	typeof appRouter
+>({
+	url: "/api/rpc",
 });

@@ -32,7 +32,7 @@ resume/
 │   ├── builder/              # 📄 @resume/builder — the editor *and* the CMS
 │   │   ├── app/              #    (app)/ shell · editor/[id] · sign-in · api/*
 │   │   ├── components/       #    cms/ · editor/ · pdf/ (preview) · pages/
-│   │   ├── data/             #    srpc routers + client/server callers
+│   │   ├── data/             #    mrpc routers + client/server callers
 │   │   ├── hooks/            #    TanStack mutations, editor atoms, autosave
 │   │   ├── lib/              #    db (Drizzle/Neon) · auth · env · revalidate
 │   │   ├── public/fonts/     #    Inter, embedded into every PDF
@@ -63,7 +63,6 @@ resume/
 ├── turbo.json                # ⚙️  Turborepo task pipeline
 ├── tsconfig.base.json        # 🧬 Shared TS config (workspaces extend it)
 ├── biome.json                # 🧹 Repo-wide formatter + linter
-├── bunfig.toml               # 📦 @jsr scope (srpc installs from npm.jsr.io)
 └── README.md
 ```
 
@@ -73,7 +72,6 @@ Config common to every workspace lives at the root:
 
 - [`tsconfig.base.json`](tsconfig.base.json) — shared compiler options; each workspace's `tsconfig.json` extends it and adds its own `target`, `lib`, `jsx` and path aliases (the app uses `~/*`).
 - [`biome.json`](biome.json) — repo-wide formatting and linting (tabs, double quotes), respecting `.gitignore`. Biome runs **once from the root** (`bun run lint`) rather than per package, so it picks up the root ignore file instead of walking into `.next`.
-- [`bunfig.toml`](bunfig.toml) — points the `@jsr` scope at `npm.jsr.io`; without it `@srpc/core` won't resolve.
 
 ## 🚀 Technology stack
 
@@ -82,7 +80,7 @@ Config common to every workspace lives at the root:
 - **Apps**: Next.js 16 (App Router, Cache Components) · React 19 · [Tailwind CSS v4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com)
 - **Builder**: [TanStack Query](https://tanstack.com/query) · [Jotai](https://jotai.org) · [dnd-kit](https://dndkit.com)
 - **Portfolio**: [GSAP](https://gsap.com) + ScrollTrigger, through [`@gsap/react`](https://gsap.com/resources/React) · [next-intl](https://next-intl.dev) (`/en`, `/no`)
-- **Data / auth**: [srpc](https://jsr.io/@srpc/core) type-safe RPC · [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
+- **Data / auth**: [@mrpc/core](https://github.com/MathiasCK/mrpc) type-safe RPC · [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
 - **PDF**: [@react-pdf/renderer](https://react-pdf.org)
 - **AI**: [Vercel AI SDK](https://ai-sdk.dev) 7 through the [AI Gateway](https://vercel.com/docs/ai-gateway)
 - **Tooling**: [Biome](https://biomejs.dev) (tabs, double quotes)
@@ -134,7 +132,7 @@ Each workspace documents itself. Start there for anything beyond the overview ab
 
 | | |
 | --- | --- |
-| [`apps/builder/README.md`](apps/builder/README.md) | The document model, the server-component/client-leaf split, the srpc layer, how editing and autosave work, env vars and deployment. |
+| [`apps/builder/README.md`](apps/builder/README.md) | The document model, the server-component/client-leaf split, the mrpc layer, how editing and autosave work, env vars and deployment. |
 | [`apps/portfolio/README.md`](apps/portfolio/README.md) | The sections, the motion primitives and the reduced-motion gate, how the "Download CV" route works, and where the placeholder content lives. |
 | [`apps/worker/README.md`](apps/worker/README.md) | Why revalidation goes through a queue, the endpoints, the secrets and queue bindings, and how to add another site to the fan-out. |
 | [`packages/i18n/README.md`](packages/i18n/README.md) | The locales, the entry points, and where the locale comes from. |

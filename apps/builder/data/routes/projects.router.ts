@@ -1,18 +1,16 @@
-import {
-	emptyProject,
-	type ProjectContent,
-	projectContentSchema,
-} from "@resume/schemas";
-import { type InferRouterOutputs, SRPCError } from "@srpc/core";
+import { type InferRouterOutputs, RPCError } from "@mrpc/core";
+import { emptyProject, projectContentSchema } from "@resume/schemas";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
-import { requireUser, s } from "~/data/srpc";
+import { z } from "zod";
+import { authedProcedure, requireUser } from "~/data";
 import { PROJECTS_KEY, PROJECTS_TAG } from "~/lib/constants";
 import { db } from "~/lib/db";
 import { project } from "~/lib/db/schema";
 import { revalidateContent } from "~/lib/revalidate";
 
-const notFound = () => new SRPCError("Project not found", "NOT_FOUND");
+const notFound = () =>
+	new RPCError("NOT_FOUND", { message: "Project not found" });
 
 const parseRow = <T extends { content: unknown }>(row: T) => ({
 	...row,
@@ -34,9 +32,9 @@ export const readLiveProjects = unstable_cache(
 	{ tags: [PROJECTS_TAG] },
 );
 
-export const projectsRouter = s.router({
-	list: async (ctx) => {
-		const userId = requireUser(ctx);
+export const projectsRouter = {
+	list: authedProcedure.handler(async ({ context }) => {
+		const userId = requireUser(context);
 
 		const rows = await db
 			.select()
@@ -45,10 +43,10 @@ export const projectsRouter = s.router({
 			.orderBy(asc(project.sortIndex));
 
 		return rows.map(parseRow);
-	},
+	}),
 
-	create: async (ctx) => {
-		const userId = requireUser(ctx);
+	create: authedProcedure.handler(async ({ context }) => {
+		const userId = requireUser(context);
 
 		// Appended, not prepended: a new project starts at the bottom of the list
 		// and is dragged up once it's worth showing first.
@@ -70,63 +68,66 @@ export const projectsRouter = s.router({
 		await revalidateContent();
 
 		return parseRow(row);
-	},
+	}),
 
-	update: async (
-		ctx,
-		{
-			id,
-			content,
-			live,
-		}: { id: string; content?: ProjectContent; live?: boolean },
-	) => {
-		const userId = requireUser(ctx);
+	update: authedProcedure
+		.input(
+			z.object({
+				id: z.string(),
+				content: projectContentSchema.optional(),
+				live: z.boolean().optional(),
+			}),
+		)
+		.handler(async ({ context, input: { id, content, live } }) => {
+			const userId = requireUser(context);
 
-		const [updated] = await db
-			.update(project)
-			.set({
-				...(content !== undefined && {
-					content: projectContentSchema.parse(content),
-				}),
-				...(live !== undefined && { live }),
-				updatedAt: new Date(),
-			})
-			.where(and(eq(project.id, id), eq(project.userId, userId)))
-			.returning({ updatedAt: project.updatedAt });
+			const [updated] = await db
+				.update(project)
+				.set({
+					...(content !== undefined && { content }),
+					...(live !== undefined && { live }),
+					updatedAt: new Date(),
+				})
+				.where(and(eq(project.id, id), eq(project.userId, userId)))
+				.returning({ updatedAt: project.updatedAt });
 
-		if (!updated) throw notFound();
+			if (!updated) throw notFound();
 
-		await revalidateContent();
+			await revalidateContent();
 
-		return updated;
-	},
+			return updated;
+		}),
 
-	remove: async (ctx, { id }: { id: string }) => {
-		const userId = requireUser(ctx);
+	remove: authedProcedure
+		.input(z.object({ id: z.string() }))
+		.handler(async ({ context, input: { id } }) => {
+			const userId = requireUser(context);
 
-		await db
-			.delete(project)
-			.where(and(eq(project.id, id), eq(project.userId, userId)));
+			await db
+				.delete(project)
+				.where(and(eq(project.id, id), eq(project.userId, userId)));
 
-		await revalidateContent();
-	},
+			await revalidateContent();
+		}),
 
 	/** The whole order at once — the editor sends the list it just dragged into shape. */
-	reorder: async (ctx, { ids }: { ids: string[] }) => {
-		const userId = requireUser(ctx);
+	reorder: authedProcedure
+		.input(z.object({ ids: z.array(z.string()) }))
+		.handler(async ({ context, input: { ids } }) => {
+			const userId = requireUser(context);
 
-		await Promise.all(
-			ids.map((id, sortIndex) =>
-				db
-					.update(project)
-					.set({ sortIndex })
-					.where(and(eq(project.id, id), eq(project.userId, userId))),
-			),
-		);
+			await Promise.all(
+				ids.map((id, sortIndex) =>
+					db
+						.update(project)
+						.set({ sortIndex })
+						.where(and(eq(project.id, id), eq(project.userId, userId))),
+				),
+			);
 
-		await revalidateContent();
-	},
-});
+			await revalidateContent();
+		}),
+};
 
 export type ProjectsRoute = InferRouterOutputs<typeof projectsRouter>;
 export type StoredProject = ProjectsRoute["list"][number];
