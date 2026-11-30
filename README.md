@@ -22,7 +22,7 @@ A [Turborepo](https://turbo.build/repo) monorepo on [Bun](https://bun.sh) worksp
 
 Everything shared lives in `packages/`, consumed straight from source with no build step. The rule the repo follows: **if both apps need it, it is not allowed to live in an app.**
 
-The one shared helper that is *not* a workspace package is [`@mcko/utils`](https://www.npmjs.com/package/@mcko/utils) — `tryCatch`, published separately and installed per app, since it is useful well outside this repo.
+The one shared helper that is *not* a workspace package is [`@mckio/utils`](https://www.npmjs.com/package/@mckio/utils) — `tryCatch`, published separately and installed per app, since it is useful well outside this repo.
 
 ## 📁 Project structure
 

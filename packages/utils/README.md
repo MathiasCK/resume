@@ -2,7 +2,7 @@
 
 Shared helpers for the apps in this monorepo. Framework-agnostic TypeScript, consumed straight from source (no build step) — the package's `exports` point at `src/index.ts`.
 
-`tryCatch` used to live here. It is published on its own now as [`@mcko/utils`](https://www.npmjs.com/package/@mcko/utils), installed per app — import it from there, not from this package.
+`tryCatch` used to live here. It is published on its own now as [`@mckio/utils`](https://www.npmjs.com/package/@mckio/utils), installed per app — import it from there, not from this package.
 
 | | |
 | --- | --- |

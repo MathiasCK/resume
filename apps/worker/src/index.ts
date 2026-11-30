@@ -1,4 +1,4 @@
-import { tryCatch } from "@mcko/utils";
+import { tryCatch } from "@mckio/utils";
 import { Hono } from "hono";
 import { ofetch } from "ofetch";
 

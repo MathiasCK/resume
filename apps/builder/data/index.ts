@@ -1,4 +1,4 @@
-import type { AsyncReturnType } from "@mcko/utils";
+import type { AsyncReturnType } from "@mckio/utils";
 import { init, RPCError } from "@mrpc/core";
 import type { auth } from "~/lib/auth";
 

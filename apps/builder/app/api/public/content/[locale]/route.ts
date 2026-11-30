@@ -1,4 +1,4 @@
-import { tryCatch } from "@mcko/utils";
+import { tryCatch } from "@mckio/utils";
 import { isLocale, type Locale } from "@resume/i18n";
 import {
 	type PublicContent,

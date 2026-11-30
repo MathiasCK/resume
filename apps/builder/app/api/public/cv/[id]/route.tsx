@@ -1,4 +1,4 @@
-import { tryCatch } from "@mcko/utils";
+import { tryCatch } from "@mckio/utils";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { ResumeDocument, registerFonts } from "@resume/pdf";
 import { parseContent, type ResumeContent } from "@resume/schemas";

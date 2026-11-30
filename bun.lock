@@ -15,7 +15,7 @@
         "@dnd-kit/core": "^6.3.1",
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
-        "@mcko/utils": "^0.1.0",
+        "@mckio/utils": "^0.4.0",
         "@mrpc/core": "^0.5.0",
         "@neondatabase/serverless": "^1.1.0",
         "@react-pdf/renderer": "^4.3.1",
@@ -92,7 +92,7 @@
       "name": "@resume/worker",
       "version": "0.1.0",
       "dependencies": {
-        "@mcko/utils": "^0.1.0",
+        "@mckio/utils": "^0.4.0",
         "@resume/utils": "workspace:^",
         "hono": "^4.6.14",
         "ofetch": "^1.4.1",
@@ -402,7 +402,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.9", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.0.3", "@jridgewell/sourcemap-codec": "^1.4.10" } }, "sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ=="],
 
-    "@mcko/utils": ["@mcko/utils@0.1.0", "", {}, "sha512-O9NV7MnZ5wDz+JlPvqy05gvJO9E4LzsDaoxbAWt4JpaE/qs6x2KURSp7Jia6JatGmKKDDpmpB7OHWd27oXeK3w=="],
+    "@mckio/utils": ["@mckio/utils@0.4.0", "", {}, "sha512-E/t+emoDg09qq5xlrvRQhBlBSCTucVZyjd5OH8XW2H7+zQA1SgmEaEJyNWyYZOH+arpZ7loCL1++3beDGKP1PQ=="],
 
     "@mrpc/core": ["@mrpc/core@0.5.0", "", {}, "sha512-y73BMQrJcDvQqc7FcArgqS6w4yZorbhMXhpMVMf6vceol2Tj7OYu4tf7rdkLrQU8R5E4gL/p0B0s59wehG7JHQ=="],
 

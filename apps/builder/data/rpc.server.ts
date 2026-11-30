@@ -1,4 +1,4 @@
-import { tryCatch } from "@mcko/utils";
+import { tryCatch } from "@mckio/utils";
 import type { RouterClient } from "@mrpc/core";
 import { createCaller } from "@mrpc/core/server";
 import { headers } from "next/headers";

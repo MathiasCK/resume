@@ -1,4 +1,4 @@
-import { tryCatch } from "@mcko/utils";
+import { tryCatch } from "@mckio/utils";
 import { LOCALES, type Locale } from "@resume/i18n";
 import { revalidateTag } from "next/cache";
 import { ofetch } from "ofetch";
