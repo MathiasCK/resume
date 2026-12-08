@@ -1,0 +1,13 @@
+---
+interface Props {
+	fill: number;
+}
+
+const { fill } = Astro.props;
+---
+
+{/* A level bar that fills once it is scrolled into view. Decorative: the
+    level is already written out next to it. */}
+<div data-language-bar data-fill={fill} aria-hidden="true" class="mt-3 h-px w-full bg-border">
+	<div class="h-full w-full origin-left bg-foreground"></div>
+</div>

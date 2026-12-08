@@ -9,6 +9,7 @@
 		"editor.defaultFormatter": "Shopify.theme-check-vscode",
 		"editor.formatOnSave": true
 	},
+	"[astro]": { "editor.defaultFormatter": "astro-build.astro-vscode" },
 	"[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
 	"[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
 	"[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
@@ -16,7 +17,9 @@
 	"[json]": { "editor.defaultFormatter": "biomejs.biome" },
 	"[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
 	"[css]": { "editor.defaultFormatter": "biomejs.biome" },
+	"tailwindCSS.includeLanguages": { "astro": "html" },
 	"cssPeek.peekFromLanguages": [
+		"astro",
 		"html",
 		"django-html",
 		"laravel-blade",
@@ -49,6 +52,7 @@
 		"**/dist/**",
 		"**/build/**",
 		"**/.next/**",
+		"**/.astro/**",
 		"**/out/**",
 		"**/coverage/**",
 		"**/apps/theme/assets/**"

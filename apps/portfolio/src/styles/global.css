@@ -1,0 +1,33 @@
+@import "@resume/ui/theme.css";
+
+@source "../";
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		/* The site is dark-only, so native UI — scrollbars, form controls, the
+		   overscroll gutter — should be too. */
+		color-scheme: dark;
+	}
+
+	/**
+	 * The hidden start states live here rather than in JavaScript, so nothing
+	 * flashes before GSAP loads — and only under `no-preference`, which also
+	 * covers a reduced-motion or no-JS visitor seeing the finished page.
+	 */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-reveal] {
+			opacity: 0;
+		}
+
+		[data-reveal-lines] [data-line] {
+			transform: translateY(100%);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+}

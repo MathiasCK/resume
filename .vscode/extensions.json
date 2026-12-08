@@ -1,6 +1,7 @@
 {
 	"recommendations": [
 		"biomejs.biome",
+		"astro-build.astro-vscode",
 		"Shopify.theme-check-vscode",
 		"csstools.postcss",
 		"bradlc.vscode-tailwindcss",

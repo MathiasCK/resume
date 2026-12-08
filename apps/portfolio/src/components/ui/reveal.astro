@@ -1,0 +1,31 @@
+---
+interface Props {
+	class?: string;
+	/** Seconds to wait once the element has entered the viewport. */
+	delay?: number;
+	/** Pixels travelled on the way in. */
+	y?: number;
+	/**
+	 * Set to animate the element's direct children one after another instead of
+	 * the element itself — the gap between them, in seconds.
+	 */
+	stagger?: number;
+}
+
+const { class: className, delay, y, stagger } = Astro.props;
+---
+
+{/*
+  Fades its contents up the first time they scroll into view. The hidden start
+  state lives in CSS (`[data-reveal]`), so nothing flashes before GSAP loads
+  and a reduced-motion visitor never sees it at all.
+*/}
+<div
+	data-reveal
+	data-delay={delay}
+	data-y={y}
+	data-stagger={stagger}
+	class={className}
+>
+	<slot />
+</div>

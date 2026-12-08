@@ -1,0 +1,8 @@
+---
+import { defaultLocale } from "@resume/i18n";
+
+// Every page lives under a locale, so a bare `/` is sent to the default one.
+// Temporary on purpose: which locale is "default" is configuration, and a
+// permanent redirect would be cached in visitors' browsers past a change.
+return Astro.redirect(`/${defaultLocale}`, 302);
+---

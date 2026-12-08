@@ -11,6 +11,7 @@
 		"bun",
 		"workspaces",
 		"nextjs",
+		"astro",
 		"typescript",
 		"pdf"
 	],

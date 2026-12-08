@@ -15,6 +15,10 @@
 	"license": "ISC",
 	"exports": {
 		"./theme.css": "./src/theme.css",
+		"./button-variants": {
+			"types": "./src/components/button-variants.ts",
+			"default": "./src/components/button-variants.ts"
+		},
 		"./*": {
 			"types": "./src/components/*.tsx",
 			"default": "./src/components/*.tsx"

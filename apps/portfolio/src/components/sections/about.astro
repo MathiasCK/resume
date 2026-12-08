@@ -1,0 +1,47 @@
+---
+import type { Locale } from "@resume/i18n";
+import Reveal from "~/components/ui/reveal.astro";
+import Section from "~/components/ui/section.astro";
+import { getTranslations } from "~/lib/i18n";
+
+interface Props {
+	locale: Locale;
+	index: string;
+}
+
+type Stat = { value: string; label: string };
+
+const { locale, index } = Astro.props;
+
+const t = await getTranslations(locale, "about");
+const paragraphs = t.raw("paragraphs") as string[];
+const stats = t.raw("stats") as Stat[];
+---
+
+<Section id="about" index={index} label={t("label")} title={t("title")}>
+	<Reveal stagger={0.12} class="flex flex-col gap-6">
+		{
+			paragraphs.map((paragraph) => (
+				<p class="max-w-2xl text-pretty text-lg leading-relaxed sm:text-xl">
+					{paragraph}
+				</p>
+			))
+		}
+	</Reveal>
+
+	<Reveal
+		stagger={0.08}
+		class="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
+	>
+		{
+			stats.map((stat) => (
+				<div class="bg-background p-5">
+					<p class="font-semibold text-3xl tracking-[-0.03em]">{stat.value}</p>
+					<p class="mt-2 text-muted-foreground text-sm leading-snug">
+						{stat.label}
+					</p>
+				</div>
+			))
+		}
+	</Reveal>
+</Section>

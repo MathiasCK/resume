@@ -1,0 +1,112 @@
+---
+import type { Locale } from "@resume/i18n";
+import { pickLocale } from "@resume/schemas";
+import DownloadCv from "~/components/download-cv.astro";
+import Icon from "~/components/icon.astro";
+import Magnetic from "~/components/ui/magnetic.astro";
+import Marquee from "~/components/ui/marquee.astro";
+import Reveal from "~/components/ui/reveal.astro";
+import RevealLines from "~/components/ui/reveal-lines.astro";
+import { getContent } from "~/lib/content";
+import { getTranslations } from "~/lib/i18n";
+
+interface Props {
+	locale: Locale;
+	index: string;
+}
+
+// A CV prints "github.com/me"; a page has to link it. Anything already
+// absolute — or a mailto — is left alone.
+const href = (url: string) => (/^[a-z]+:/i.test(url) ? url : `https://${url}`);
+
+const { locale, index } = Astro.props;
+
+const t = await getTranslations(locale, "contact");
+const cv = await getTranslations(locale, "cv");
+const { site, links, cvUrl } = await getContent(locale);
+
+const year = new Date().getFullYear();
+
+const { profile } = site;
+const fullName = [profile.firstName, profile.lastName]
+	.filter(Boolean)
+	.join(" ");
+// An explicit override wins, so the address people write to can differ from
+// the one printed on a CV sent to a specific employer.
+const email = site.contactEmail || profile.email || "";
+---
+
+<footer id="contact" class="scroll-mt-24 border-border border-t">
+	<div class="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
+		<p class="font-mono text-muted-foreground text-xs uppercase tracking-[0.18em]">
+			<span class="text-foreground/30">{index}</span> {t("label")}
+		</p>
+
+		<h2 class="mt-6 font-semibold text-[clamp(2.25rem,7vw,5.5rem)] leading-[0.95] tracking-[-0.04em]">
+			<RevealLines lines={t.raw("lines") as string[]} />
+		</h2>
+
+		<Reveal
+			stagger={0.1}
+			class="mt-12 flex flex-col gap-10 border-border border-t pt-10 sm:flex-row sm:items-start sm:justify-between"
+		>
+			<div class="flex flex-col gap-4">
+				{
+					Boolean(email) && (
+						<Magnetic>
+							<a
+								href={`mailto:${email}`}
+								class="group inline-flex items-center gap-2 font-medium text-xl tracking-[-0.02em] sm:text-2xl"
+							>
+								{email}
+								<Icon
+									name="arrow-up-right"
+									class="size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+								/>
+							</a>
+						</Magnetic>
+					)
+				}
+
+				<p class="text-muted-foreground text-sm">
+					{
+						[pickLocale(profile.location, locale), t("replies")]
+							.filter(Boolean)
+							.join(" · ")
+					}
+				</p>
+			</div>
+
+			<div class="flex flex-col items-start gap-5 sm:items-end">
+				<ul class="flex flex-wrap gap-x-5 gap-y-2">
+					{
+						links.map((link) => (
+							<li>
+								<a
+									href={href(link.url)}
+									target="_blank"
+									rel="noreferrer"
+									class="text-muted-foreground text-sm underline-offset-4 transition-colors hover:text-foreground hover:underline"
+								>
+									{link.label}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+
+				<DownloadCv url={cvUrl} label={cv("download")} size="default" />
+			</div>
+		</Reveal>
+	</div>
+
+	<div class="border-border border-t">
+		<Marquee items={t.raw("marquee") as string[]} />
+	</div>
+
+	<div class="border-border border-t">
+		<div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-muted-foreground text-xs sm:px-8">
+			<p>© {year} {fullName}</p>
+		</div>
+	</div>
+</footer>

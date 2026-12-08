@@ -1,0 +1,15 @@
+---
+interface Props {
+	strength?: number;
+}
+
+const { strength } = Astro.props;
+---
+
+{/*
+  Lets its child lean towards the cursor. Pointer-coarse devices and
+  reduced-motion visitors get a plain, stationary element.
+*/}
+<span data-magnetic data-strength={strength} class="inline-block">
+	<slot />
+</span>

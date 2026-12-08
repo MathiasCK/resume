@@ -1,0 +1,32 @@
+---
+import { LOCALE_LABELS, LOCALES, type Locale } from "@resume/i18n";
+
+interface Props {
+	locale: Locale;
+	label: string;
+}
+
+const { locale, label } = Astro.props;
+
+// Every language renders the same single page, so switching is a link to the
+// other prefix of the path you are already on — no client-side router, and it
+// works before (and without) any JavaScript.
+const href = (next: Locale) =>
+	`/${next}${Astro.url.pathname.replace(/^\/[^/]+/, "")}`;
+---
+
+<nav aria-label={label} class="flex items-center">
+	{
+		LOCALES.map((next) => (
+			<a
+				href={href(next)}
+				hreflang={next}
+				aria-current={next === locale ? "true" : undefined}
+				class="rounded-full px-2 py-1 font-mono text-muted-foreground text-xs tracking-[0.1em] transition-colors hover:text-foreground aria-[current]:text-foreground"
+			>
+				<span class="sr-only">{LOCALE_LABELS[next].name}</span>
+				<span aria-hidden="true">{LOCALE_LABELS[next].short}</span>
+			</a>
+		))
+	}
+</nav>

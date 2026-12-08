@@ -1,0 +1,34 @@
+---
+interface Props {
+	/** One entry per rendered line — the break is authored, never measured. */
+	lines: readonly string[];
+	class?: string;
+	lineClass?: string;
+	/** Skips the scroll trigger and plays as soon as the page is ready. */
+	immediate?: boolean;
+	delay?: number;
+}
+
+const { lines, class: className, lineClass, immediate, delay } = Astro.props;
+---
+
+{/*
+  The masked line reveal: each line sits in an overflow-hidden row and slides
+  up from under its own edge.
+*/}
+<div
+	data-reveal-lines
+	data-immediate={immediate ? "" : undefined}
+	data-delay={delay}
+	class={className}
+>
+	{
+		lines.map((line) => (
+			<span class="block overflow-hidden pb-[0.08em]">
+				<span data-line class:list={["block", lineClass]}>
+					{line}
+				</span>
+			</span>
+		))
+	}
+</div>

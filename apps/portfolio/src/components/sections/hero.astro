@@ -1,0 +1,92 @@
+---
+import type { Locale } from "@resume/i18n";
+import Icon from "~/components/icon.astro";
+import LocalTime from "~/components/ui/local-time.astro";
+import RevealLines from "~/components/ui/reveal-lines.astro";
+import StackTicker from "~/components/ui/stack-ticker.astro";
+import { getTranslations } from "~/lib/i18n";
+
+interface Props {
+	locale: Locale;
+	name: string;
+	/** Pulled from the CV's skill groups by the page, never written out here. */
+	stack: readonly string[];
+	/** Off drops the availability line rather than claiming the opposite. */
+	available: boolean;
+}
+
+const { locale, name, stack, available } = Astro.props;
+
+const t = await getTranslations(locale, "hero");
+const lines = t.raw("lines") as string[];
+---
+
+<section
+	data-hero
+	id="top"
+	class="relative flex min-h-[100svh] items-center overflow-hidden"
+>
+	{/* A grid that fades out before it reaches the content. */}
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,var(--color-foreground)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-foreground)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]"
+	>
+	</div>
+	<div
+		aria-hidden="true"
+		data-glow
+		class="-left-64 -top-64 pointer-events-none absolute size-128 rounded-full bg-foreground/[0.07] opacity-0 blur-3xl"
+	>
+	</div>
+
+	<div data-hero-inner class="mx-auto w-full max-w-6xl px-5 pt-28 pb-24 sm:px-8">
+		<div
+			data-fade
+			class="flex flex-wrap items-center justify-between gap-3 border-border border-b pb-4"
+		>
+			{
+				available ? (
+					<p class="flex items-center gap-2.5 text-muted-foreground text-sm">
+						<span class="relative flex size-2">
+							<span class="absolute inline-flex size-full animate-ping rounded-full bg-foreground/40" />
+							<span class="relative inline-flex size-2 rounded-full bg-foreground" />
+						</span>
+						{t("availability")}
+					</p>
+				) : (
+					<span />
+				)
+			}
+
+			<LocalTime />
+		</div>
+
+		<h1 class="mt-8 font-semibold text-[clamp(2.75rem,9vw,7.5rem)] leading-[0.92] tracking-[-0.045em]">
+			<span class="sr-only">{name} — {lines.join(" ")}</span>
+			<span aria-hidden="true">
+				<RevealLines lines={lines} immediate delay={0.15} />
+			</span>
+		</h1>
+
+		<div class="mt-12 flex flex-col gap-8 border-border border-t pt-8 sm:flex-row sm:items-start sm:justify-between sm:gap-12">
+			<p data-fade class="max-w-md text-balance text-muted-foreground leading-relaxed">
+				{t("intro")}
+			</p>
+
+			<div data-fade class="sm:pt-1">
+				<StackTicker label={t("stack")} items={stack} />
+			</div>
+
+			<a
+				data-fade
+				href="#about"
+				class="group flex items-center gap-3 text-muted-foreground text-sm transition-colors hover:text-foreground"
+			>
+				<span class="flex size-10 items-center justify-center rounded-full border border-border transition-colors group-hover:border-foreground">
+					<Icon name="arrow-down" class="size-4 transition-transform group-hover:translate-y-0.5" />
+				</span>
+				{t("scroll")}
+			</a>
+		</div>
+	</div>
+</section>

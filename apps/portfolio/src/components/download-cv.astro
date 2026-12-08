@@ -1,0 +1,36 @@
+---
+import { buttonVariants } from "@resume/ui/button-variants";
+import Icon from "~/components/icon.astro";
+
+interface Props {
+	url: string | null;
+	label: string;
+	size?: "sm" | "default";
+	class?: string;
+}
+
+const { url, label, size = "sm", class: className } = Astro.props;
+---
+
+{/*
+  One button, one file: a plain link to the builder's public render of the CV
+  published for this language, so what people download is whatever the builder
+  holds right now rather than a copy that has to be kept in step. The URL comes
+  down with the content, which is why nothing renders until a CV is actually
+  published — a missing one links nowhere rather than to a 404.
+*/}
+{
+	url && (
+		<a
+			href={url}
+			download
+			class:list={[buttonVariants({ size }), "group gap-2", className]}
+		>
+			<Icon
+				name="download"
+				class="size-4 transition-transform group-hover:translate-y-0.5"
+			/>
+			{label}
+		</a>
+	)
+}

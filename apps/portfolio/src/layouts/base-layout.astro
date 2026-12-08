@@ -1,0 +1,52 @@
+---
+import { Font } from "astro:assets";
+import type { Locale } from "@resume/i18n";
+import { getContent } from "~/lib/content";
+import { getTranslations } from "~/lib/i18n";
+import "~/styles/global.css";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const t = await getTranslations(locale, "meta");
+const { site } = await getContent(locale);
+
+const title = t("title");
+const description = t("description");
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+---
+
+{/*
+  `dark` is on the server-rendered markup rather than resolved on the client —
+  the theme is fixed, so there is nothing to work out and nothing should flash
+  light on the way there.
+*/}
+<html lang={locale} class="dark h-full antialiased">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+
+		<meta property="og:type" content="profile" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{site.ogImageUrl && <meta property="og:image" content={site.ogImageUrl} />}
+
+		<Font cssVariable="--font-geist-sans" preload />
+		<Font cssVariable="--font-geist-mono" />
+	</head>
+
+	<body class="flex min-h-full flex-col">
+		<slot />
+
+		<script>
+			import "~/scripts/motion";
+		</script>
+	</body>
+</html>

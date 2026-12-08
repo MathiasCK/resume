@@ -1,0 +1,87 @@
+---
+import { isLocale } from "@resume/i18n";
+import About from "~/components/sections/about.astro";
+import Background from "~/components/sections/background.astro";
+import Contact from "~/components/sections/contact.astro";
+import Experience from "~/components/sections/experience.astro";
+import Hero from "~/components/sections/hero.astro";
+import Hobbies from "~/components/sections/hobbies.astro";
+import Projects from "~/components/sections/projects.astro";
+import SiteHeader from "~/components/sections/site-header.astro";
+import Skills from "~/components/sections/skills.astro";
+import BaseLayout from "~/layouts/base-layout.astro";
+import { SECTION_IDS, type SectionId } from "~/lib/constants";
+import { getContent } from "~/lib/content";
+
+const { locale } = Astro.params;
+
+if (!isLocale(locale)) return new Response("Not found", { status: 404 });
+
+const SECTIONS = {
+	about: About,
+	experience: Experience,
+	skills: Skills,
+	background: Background,
+	hobbies: Hobbies,
+	projects: Projects,
+} satisfies Record<SectionId, unknown>;
+
+const {
+	experience,
+	education,
+	skills,
+	languages,
+	hobbies,
+	site,
+	projects,
+	cvUrl,
+} = await getContent(locale);
+
+const { profile } = site;
+const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ");
+
+// What the hero cycles through — the headline tools only. The full list is a
+// section or two down, and a ticker nobody waits out says nothing. Taken off
+// the library's leading skill groups rather than by id, so the hero can never
+// advertise something the page doesn't also list, and re-creating a group
+// can't quietly empty it.
+const stack = skills.slice(0, 2).flatMap((group) => group.items);
+
+// Having content is the only thing that puts a section on the page. There is
+// no visibility switch to contradict the library: empty the Skills tab and the
+// Skills section goes, fill it and it comes back.
+const hasContent: Record<SectionId, boolean> = {
+	about: true,
+	experience: experience.length > 0,
+	skills: skills.length > 0,
+	background: education.length > 0 || languages.length > 0,
+	// The one section that needs more than content to appear: hobbies belong on
+	// a CV by default and on a portfolio only if asked for.
+	hobbies: site.showHobbies && hobbies.length > 0,
+	projects: projects.length > 0,
+};
+
+const visible = SECTION_IDS.filter((id) => hasContent[id]);
+
+// The rail's marker counts the sections that actually rendered, so an empty one
+// never leaves a gap in the numbering.
+const index = (position: number) => String(position).padStart(2, "0");
+---
+
+<BaseLayout locale={locale}>
+	<SiteHeader locale={locale} name={name} cvUrl={cvUrl} nav={visible} />
+
+	<main class="flex-1">
+		<Hero locale={locale} name={name} stack={stack} available={site.available} />
+
+		{
+			visible.map((id, position) => {
+				const Section = SECTIONS[id];
+
+				return <Section locale={locale} index={index(position + 1)} />;
+			})
+		}
+	</main>
+
+	<Contact locale={locale} index={index(visible.length + 1)} />
+</BaseLayout>

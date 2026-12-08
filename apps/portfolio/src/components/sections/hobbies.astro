@@ -1,0 +1,29 @@
+---
+import type { Locale } from "@resume/i18n";
+import Reveal from "~/components/ui/reveal.astro";
+import Section from "~/components/ui/section.astro";
+import { getContent } from "~/lib/content";
+import { getTranslations } from "~/lib/i18n";
+
+interface Props {
+	locale: Locale;
+	index: string;
+}
+
+const { locale, index } = Astro.props;
+
+const t = await getTranslations(locale, "hobbies");
+const { hobbies } = await getContent(locale);
+---
+
+<Section id="hobbies" index={index} label={t("label")} title={t("title")}>
+	<Reveal stagger={0.06} class="flex flex-wrap gap-2">
+		{
+			hobbies.map((hobby) => (
+				<span class="rounded-full border border-border px-3.5 py-1.5 text-sm transition-colors hover:border-foreground/40 hover:bg-foreground/[0.04]">
+					{hobby.name}
+				</span>
+			))
+		}
+	</Reveal>
+</Section>
