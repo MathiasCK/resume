@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import node from "@astrojs/node";
+import vercel from "@astrojs/vercel";
 import { defaultLocale, LOCALES } from "@resume/i18n";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, envField, fontProviders } from "astro/config";
@@ -40,7 +40,7 @@ export default defineConfig({
 	// moment something is saved, and an edit has to be live without a rebuild.
 	// `src/lib/content.ts` holds the cache that makes that cheap.
 	output: "server",
-	adapter: node({ mode: "standalone" }),
+	adapter: vercel(),
 
 	env: {
 		schema: {

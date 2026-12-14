@@ -115,7 +115,7 @@ The handler itself is the shared [`createRevalidateHandler`](../../packages/util
 
 Without `REVALIDATE_SECRET` the route answers `503` to everything rather than trusting an empty string.
 
-> ⚠️ **The cache lives in the process.** One long-running server — which is what the Node adapter gives you — behaves exactly like the old tag cache. Spread across several instances or serverless invocations, a revalidate call only reaches the instance that answered it, and the others sit on their own copy until the hour is up. Run this as a single instance, or move the cache somewhere shared before you scale it out.
+> ⚠️ **The cache lives in the process, and on Vercel there is more than one.** A revalidate call only reaches the invocation that answered it; every other warm one sits on its own copy until the hour-long backstop in `src/lib/content.ts` expires. The site is never wrong, only late — but it is late by up to an hour, not by the seconds the CMS save implies. Moving the map behind something shared is what closes that gap.
 
 ## 🎬 Motion
 
@@ -142,7 +142,7 @@ The hidden start states live in CSS (`[data-reveal]`, `[data-line]` in [`src/sty
 
 ```
 apps/portfolio/
-├── astro.config.ts             # server output · Node adapter · env schema · i18n · fonts · HTTPS
+├── astro.config.ts             # server output · Vercel adapter · env schema · i18n · fonts · HTTPS
 ├── src/
 │   ├── pages/
 │   │   ├── index.astro         #  /        → /en
@@ -188,11 +188,11 @@ mkcert -key-file apps/portfolio/certificates/localhost-key.pem \
 
 `astro dev` may detach when it is not attached to a terminal — `bunx astro dev status`, `logs` and `stop` are how you reach it then.
 
-The build is a Node server, not a folder of HTML:
+The build is a server, not a folder of HTML. [`@astrojs/vercel`](https://docs.astro.build/en/guides/integrations-guide/vercel/) writes it as a Vercel Build Output bundle under `.vercel/output`, so there is no `entry.mjs` to run by hand — `astro preview` is how you look at a build locally:
 
 ```bash
 bun run --filter=@resume/portfolio build
-node apps/portfolio/dist/server/entry.mjs   # PORT=8080 by default from the adapter
+bun run --filter=@resume/portfolio preview
 ```
 
 ## 🔐 Environment

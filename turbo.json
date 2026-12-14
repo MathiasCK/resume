@@ -26,7 +26,7 @@
 		},
 		"@resume/portfolio#build": {
 			"dependsOn": ["^build"],
-			"outputs": ["dist/**"],
+			"outputs": [".vercel/output/**"],
 			"env": ["BUILDER_URL", "REVALIDATE_SECRET"]
 		},
 		"dev": {

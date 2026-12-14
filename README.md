@@ -40,7 +40,7 @@ resume/
 │   │   └── …                 #    see apps/builder/README.md
 │   │
 │   ├── portfolio/            # ✨ @resume/portfolio — the personal site (Astro)
-│   │   ├── astro.config.ts   #    server output · Node adapter · env · i18n · fonts
+│   │   ├── astro.config.ts   #    server output · Vercel adapter · env · i18n · fonts
 │   │   ├── src/pages/        #    / → /en · /[locale] · /api/revalidate
 │   │   ├── src/components/   #    sections/ · ui/ (the motion primitives)
 │   │   ├── src/messages/     #    en.json · no.json — UI copy, CMS merges over
@@ -80,7 +80,7 @@ Config common to every workspace lives at the root:
 - **Language**: TypeScript 💙
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com), one theme shared by both apps
 - **Builder**: Next.js 16 (App Router, Cache Components) · React 19 · [TanStack Query](https://tanstack.com/query) · [Jotai](https://jotai.org) · [dnd-kit](https://dndkit.com) · [next-intl](https://next-intl.dev)
-- **Portfolio**: [Astro](https://astro.build) 7, server output on the Node adapter, zero framework JS · [GSAP](https://gsap.com) + ScrollTrigger in one script · [use-intl](https://next-intl.dev) (`/en`, `/no`)
+- **Portfolio**: [Astro](https://astro.build) 7, server output on the Vercel adapter, zero framework JS · [GSAP](https://gsap.com) + ScrollTrigger in one script · [use-intl](https://next-intl.dev) (`/en`, `/no`)
 - **Data / auth**: [@mrpc/core](https://github.com/MathiasCK/mrpc) type-safe RPC · [Drizzle ORM](https://orm.drizzle.team) + [Neon](https://neon.tech) Postgres · [Better Auth](https://better-auth.com)
 - **PDF**: [@react-pdf/renderer](https://react-pdf.org)
 - **AI**: [Vercel AI SDK](https://ai-sdk.dev) 7 through the [AI Gateway](https://vercel.com/docs/ai-gateway)
